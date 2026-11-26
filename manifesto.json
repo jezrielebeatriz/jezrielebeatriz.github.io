@@ -1,0 +1,175 @@
+{
+  "generatedAt": "2026-11-26T17:30:35.118Z",
+  "files": [
+    {
+      "file": "admin.html",
+      "bytes": 20518,
+      "sha256": "dc37e75cb2faa62a567902a41010cb1807a4760f6f929e3ff60fa849917dd954"
+    },
+    {
+      "file": "style.css",
+      "bytes": 15616,
+      "sha256": "c055384769e9dca844a7dac9c27bf3ea05a5f0dfef388011273bb8d6fc6a8c70"
+    },
+    {
+      "file": "admin.mjs",
+      "bytes": 26259,
+      "sha256": "7d2262be7bff9c6403a7a894f91ae54da430867af7565eac8be3b476427b6989"
+    },
+    {
+      "file": "admin-acesso.mjs",
+      "bytes": 6034,
+      "sha256": "231b6d4d02d3645f598056f610db2d1d2f03b0969fc86ffcf19752a733f0d649"
+    },
+    {
+      "file": "domain.mjs",
+      "bytes": 8199,
+      "sha256": "80147884202eef5363adabb37ee8feb9bc3b7a5c15ceb06076871bcd50cbafa4"
+    },
+    {
+      "file": ".nojekyll",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "index.html",
+      "bytes": 17655,
+      "sha256": "c3d2bb9a934f08d4786068ce1cafe0e3917778db08e8532af2dbb9547ab690fa"
+    },
+    {
+      "file": "theme.css",
+      "bytes": 42142,
+      "sha256": "e3b37e221a7f3f94414a9a1ec90d08ad28b54fc2078f37815fa620e7cb1ebf75"
+    },
+    {
+      "file": "app.mjs",
+      "bytes": 17059,
+      "sha256": "4fa90288952f115a9f5fefd358e666b53d9283babdf585d0d4aab0e30ed13bc3"
+    },
+    {
+      "file": "book-controller.mjs",
+      "bytes": 21987,
+      "sha256": "962be0585cf5e6d0277fe830f21d4107f39491e9153820640cf3f61a7aa0bde0"
+    },
+    {
+      "file": "motion-controller.mjs",
+      "bytes": 1974,
+      "sha256": "c773f91dd6016b5949d08f6bdb2318b965383e7d56223bef81e09303e8c201f5"
+    },
+    {
+      "file": "audio-controller.mjs",
+      "bytes": 7235,
+      "sha256": "58027b91c1ce8af5a1bf0a793b9effd000f41a5cc7dd92d9d0c06c1ba68d2b5a"
+    },
+    {
+      "file": "rsvp-controller.mjs",
+      "bytes": 17253,
+      "sha256": "ffcb609439187b25480e144d3a4b13d693a6c58a8da5959afb839659f493c32c"
+    },
+    {
+      "file": "share.mjs",
+      "bytes": 4691,
+      "sha256": "1f2e5362c452f0c0d5cfc442c1cf8b5d72716761e9466cae460365cf30882517"
+    },
+    {
+      "file": "config.mjs",
+      "bytes": 2442,
+      "sha256": "1fda510e388b0769571852217928c8947043154877046dc8b74658ac9e5e87e1"
+    },
+    {
+      "file": "textos.mjs",
+      "bytes": 4406,
+      "sha256": "4c7e19d6333b5d38fc0e6cb7b4424b8b2314e741fceec8f2d8c228c96ea93325"
+    },
+    {
+      "file": "paper-sound.mjs",
+      "bytes": 5505,
+      "sha256": "d63a15c9111acf095c5ce66a4a39bcccc8d27e89b3b5979ffb9abd2e17a61b23"
+    },
+    {
+      "file": "abertura.mjs",
+      "bytes": 9728,
+      "sha256": "594e8e477a9a924a79babea8c0a3f4182435a99421c19b169b1bb78292a52dfc"
+    },
+    {
+      "file": "fotos.mjs",
+      "bytes": 14850,
+      "sha256": "13ac82875020c17f94c0ec52473e2a87567b506c4e3e3efe1694723de862f652"
+    },
+    {
+      "file": "presentes.mjs",
+      "bytes": 3486,
+      "sha256": "ed2c371c974c05eea41784d662b2e2eb46b0a026aec8041d5b4254ac245a370b"
+    },
+    {
+      "file": "demo/index.html",
+      "bytes": 3503,
+      "sha256": "cb41cd7a86ed7856b82a52ff59deed404477ff2169f28ac3bf15ab2c15faee42"
+    },
+    {
+      "file": "demo/demo.mjs",
+      "bytes": 4517,
+      "sha256": "a8118fa500bb00cd737af03459466340faeacb23ec07ea36d6968f0c7b06015b"
+    },
+    {
+      "file": "demo/demo-lab.mjs",
+      "bytes": 4626,
+      "sha256": "014bc2de217dbf31a6dbd35c3b092dce94cec562ba79284caed4e00997d4116a"
+    },
+    {
+      "file": "assets/flores-v2-480.webp",
+      "bytes": 37740,
+      "sha256": "afeac50d119869e0597cda8b0d55edad058b34d5a1cff35fbba484836f7ded23"
+    },
+    {
+      "file": "assets/flores-v2-960.webp",
+      "bytes": 140046,
+      "sha256": "0b2f6a8be150f8bb6a668d2d5648b8aa6528cef541b362d1bc8aa49273264ba6"
+    },
+    {
+      "file": "assets/papelaria-v2-480.webp",
+      "bytes": 16448,
+      "sha256": "a3a16cbd61c2e8451104efecae1dacdcff3318a1c93212e8e0f6f344e1eae52c"
+    },
+    {
+      "file": "assets/papelaria-v2-960.webp",
+      "bytes": 73040,
+      "sha256": "fa308ee3dde7619dfe3c7cb7299a3c83f7dad82362c0967fe2ae29a57a6696f8"
+    },
+    {
+      "file": "assets/fotos/casal-1-480.webp",
+      "bytes": 40106,
+      "sha256": "ced03d40db285bd37bd1e03d0cedea9a6ea0f53fe5a42c811b4059cec6d2f0c3"
+    },
+    {
+      "file": "assets/fotos/casal-1-960.webp",
+      "bytes": 117414,
+      "sha256": "898eff725d4dde2b68a65508a63e453b97fce9f83fcea51e949cef6fbca7d719"
+    },
+    {
+      "file": "assets/fotos/casal-2-480.webp",
+      "bytes": 90258,
+      "sha256": "125a47ee2d8054a04400da1674212c536bffb9fbe397e247fcc7bd2346c0e495"
+    },
+    {
+      "file": "assets/fotos/casal-2-960.webp",
+      "bytes": 241614,
+      "sha256": "f8efb14f660108ab3b3defccc51f620a83423e49bc123d5d6182b6edebf92cce"
+    },
+    {
+      "file": "assets/fotos/casal-3-480.webp",
+      "bytes": 94074,
+      "sha256": "2f2ecdda2d237d1970fb2871e316e8b28cf0a1f37865a21a6798991b3ee33dc4"
+    },
+    {
+      "file": "assets/fotos/casal-3-960.webp",
+      "bytes": 256524,
+      "sha256": "da96a60f7ad6d612cc203b5705b864829c3ea9cb90611f09e4278bba63478c47"
+    },
+    {
+      "file": "audio/musica-convite-instrumental.m4a",
+      "bytes": 2570463,
+      "sha256": "9c12f429744b2cfe56bdc868198513c3ea2e8a2afbab6ef741c4c58d85001a29"
+    }
+  ]
+}
