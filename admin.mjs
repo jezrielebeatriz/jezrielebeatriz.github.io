@@ -1,5 +1,5 @@
-import { validateRow, inviteLinkV2, adminTotals, parseBackup, csvCell, parseNomesAcompanhantes, isDemoBackup } from './domain.mjs?v=202612011808';
-import * as A from './admin-acesso.mjs?v=202612011808';
+import { validateRow, inviteLinkV2, adminTotals, parseBackup, csvCell, parseNomesAcompanhantes, conferirNomesUnicos, isDemoBackup } from './domain.mjs?v=202612011925';
+import * as A from './admin-acesso.mjs?v=202612011925';
 const $=s=>document.querySelector(s), esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // `?demo=1` abre o painel sobre a lista de demonstração (namespace jb-demo-v2:*), sem tocar a lista real.
 // Demo fica sem senha: só tem dados fictícios e nunca lê/escreve a lista real; a senha não protegeria nada de valor.
@@ -95,7 +95,7 @@ function desenharConvite(){
     <a class="gl-btn gl-btn--ghost" data-open-v2 href="${esc(linkV2(row))}" target="_blank" rel="noopener">Conferir o convite ↗</a>
   </div>
   <p class="admin-row-message gl-msg" role="status"></p>
-  ${row.capacity>1?`<details class="gl-more"${nomes.length?' open':''}><summary>Acompanhantes · ${nomes.filter(Boolean).length} de ${row.capacity-1} com nome</summary><label>Um nome por linha, até ${row.capacity-1}. Vazio: o convidado preenche.<textarea data-names rows="3" maxlength="4000">${esc(nomes.join('\n'))}</textarea></label><button type="button" class="gl-btn" data-save-names>Salvar nomes</button></details>`:''}
+  ${row.capacity>1?`<details class="gl-more"${nomes.length?' open':''}><summary>Acompanhantes · ${nomes.filter(Boolean).length} de ${row.capacity-1} com nome</summary><label>Um nome por linha, até ${row.capacity-1}. Nome escrito fica fixo no convite (o convidado só marca se vai). Linha vazia: o convidado escreve o nome.<textarea data-names rows="3" maxlength="4000">${esc(nomes.join('\n'))}</textarea></label><button type="button" class="gl-btn" data-save-names>Salvar nomes</button></details>`:''}
   <details class="gl-more"><summary>Editar ou excluir</summary>
     <label>Nome no convite<input data-edit-name maxlength="100" value="${esc(row.name)}" autocomplete="off" autocapitalize="words"></label>
     <div class="gl-field"><span id="edit-cap-label">Vagas, contando o titular</span><div class="gl-stepper"><button type="button" data-edit-step="-1" aria-label="Menos uma vaga">−</button><input data-edit-cap type="number" min="1" max="20" value="${row.capacity}" inputmode="numeric" aria-labelledby="edit-cap-label"><button type="button" data-edit-step="1" aria-label="Mais uma vaga">+</button></div></div>
@@ -104,7 +104,7 @@ function desenharConvite(){
   </details>`;
 }
 const box=()=>$('#convite-body'),msg=t=>{const m=box().querySelector('.admin-row-message');if(m)m.textContent=t;};
-async function salvar(row,mudanca,okText){try{const updated=validateRow({...row,...mudanca});await persist(rows.map(r=>r.id===row.id?updated:r));draw();if(okText)toast(okText);return true;}catch(error){msg(error.message);return false;}}
+async function salvar(row,mudanca,okText){try{const updated=validateRow({...row,...mudanca});if('name' in mudanca)conferirNomesUnicos(updated);await persist(rows.map(r=>r.id===row.id?updated:r));draw();if(okText)toast(okText);return true;}catch(error){msg(error.message);return false;}}
 async function copiar(link,okText){try{await navigator.clipboard.writeText(link);msg(okText);}catch{msg('Copie o link abaixo:');const input=document.createElement('input');input.value=link;input.readOnly=true;input.setAttribute('aria-label','Link do convite para copiar');box().querySelector('.admin-row-message').append(input);input.focus();input.select();}}
 box().addEventListener('click',async e=>{
   const row=rows.find(r=>r.id===abertoId);if(!row)return;const t=e.target.closest('button,a');if(!t)return;
@@ -113,7 +113,7 @@ box().addEventListener('click',async e=>{
   if('whats' in t.dataset){box().querySelector('#ask-enviado').hidden=!!row.enviado;return;}
   if('marcarEnviado' in t.dataset){await salvar(row,{enviado:true},`${row.name}: link marcado como enviado.`);return;}
   if('copyV2' in t.dataset){try{await copiar(linkV2(row),'Link copiado. Cole na conversa do convidado.');}catch(error){msg(error.message);}return;}
-  if('saveNames' in t.dataset){try{const names=parseNomesAcompanhantes(box().querySelector('[data-names]').value);const {acompanhantes:_a,...sem}=row;const updated=validateRow(names.length?{...sem,acompanhantes:names}:sem);await persist(rows.map(r=>r.id===row.id?updated:r));draw();toast(`Nomes de ${row.name} salvos (${names.filter(Boolean).length}). O link já usa os nomes novos.`);}catch(error){msg(error.message);}return;}
+  if('saveNames' in t.dataset){try{const names=parseNomesAcompanhantes(box().querySelector('[data-names]').value);const {acompanhantes:_a,...sem}=row;const updated=conferirNomesUnicos(validateRow(names.length?{...sem,acompanhantes:names}:sem));await persist(rows.map(r=>r.id===row.id?updated:r));draw();toast(`Nomes de ${row.name} salvos (${names.filter(Boolean).length}). O link já usa os nomes novos.`);}catch(error){msg(error.message);}return;}
   if(t.dataset.editStep){const inp=box().querySelector('[data-edit-cap]');inp.value=Math.min(20,Math.max(1,(Number(inp.value)||1)+Number(t.dataset.editStep)));return;}
   if('saveEdit' in t.dataset){const name=box().querySelector('[data-edit-name]').value,capacity=Number(box().querySelector('[data-edit-cap]').value);const confirmed=row.status==='confirmado'?Math.min(row.confirmed,capacity):0;await salvar(row,{name,capacity,confirmed},'Convite atualizado. Se o link antigo já foi enviado, envie o novo.');return;}
   if('delete' in t.dataset){if(!t.dataset.armed){t.dataset.armed='1';t.textContent='Toque de novo para excluir';setTimeout(()=>{if(t.isConnected){delete t.dataset.armed;t.textContent='Excluir convite';}},4000);return;}
@@ -127,7 +127,7 @@ box().addEventListener('change',async e=>{const row=rows.find(r=>r.id===abertoId
 /* ---------- novo convite ---------- */
 $('#abrir-novo').addEventListener('click',e=>{$('#add-feedback').textContent='';abrirSheet('#sheet-novo',e.currentTarget);$('#guest-name').focus();});
 $('#add-form').querySelectorAll('[data-step]').forEach(b=>b.addEventListener('click',()=>{const inp=$('#add-form [name=capacity]');inp.value=Math.min(20,Math.max(1,(Number(inp.value)||1)+Number(b.dataset.step)));}));
-$('#add-form').addEventListener('submit',async event=>{event.preventDefault();if(corrupt)return;const data=new FormData(event.target);try{const names=parseNomesAcompanhantes(data.get('acompanhantes'));const row=validateRow({id:crypto.randomUUID(),name:data.get('name'),capacity:Number(data.get('capacity')),...(names.length?{acompanhantes:names}:{}),status:'pendente',confirmed:0});await persist([...rows,row]);event.target.reset();event.target.querySelector('details').open=false;draw();$('#add-feedback').textContent=`Convite de ${row.name} criado (${vagasTxt(row.capacity)}). Digite o próximo nome ou feche.`;$('#guest-name').focus();}catch(error){$('#add-feedback').textContent=error.message;}});
+$('#add-form').addEventListener('submit',async event=>{event.preventDefault();if(corrupt)return;const data=new FormData(event.target);try{const names=parseNomesAcompanhantes(data.get('acompanhantes'));const row=conferirNomesUnicos(validateRow({id:crypto.randomUUID(),name:data.get('name'),capacity:Number(data.get('capacity')),...(names.length?{acompanhantes:names}:{}),status:'pendente',confirmed:0}));await persist([...rows,row]);event.target.reset();event.target.querySelector('details').open=false;draw();$('#add-feedback').textContent=`Convite de ${row.name} criado (${vagasTxt(row.capacity)}). Digite o próximo nome ou feche.`;$('#guest-name').focus();}catch(error){$('#add-feedback').textContent=error.message;}});
 
 /* ---------- menu: backup, CSV, restauração ---------- */
 $('#abrir-menu').addEventListener('click',e=>{updateBackupUi();abrirSheet('#sheet-menu',e.currentTarget);});

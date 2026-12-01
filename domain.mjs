@@ -109,6 +109,19 @@ export function csvCell(value) {
   return '"' + text.replaceAll('"','""') + '"';
 }
 
+/** Nomes travados no convite (01/12/2026): o convidado não edita nomes cadastrados, então titular e acompanhantes
+ *  com nome não podem se repetir (senão a confirmação de todos seria barrada como nome repetido). Vagas vazias não contam. */
+export function conferirNomesUnicos(row) {
+  const vistos = new Set();
+  for (const n of [row.name, ...(row.acompanhantes ?? [])]) {
+    const k = String(n ?? '').replace(/\s+/g, ' ').trim().toLocaleLowerCase('pt-BR');
+    if (!k) continue;
+    if (vistos.has(k)) throw Error(`O nome “${String(n).trim()}” aparece mais de uma vez neste convite. Diferencie os nomes (o convidado não pode alterá-los).`);
+    vistos.add(k);
+  }
+  return row;
+}
+
 /** Texto (um nome por linha) -> lista de acompanhantes. Linhas vazias no meio viram vaga sem nome; vazias no fim são descartadas. */
 export function parseNomesAcompanhantes(text) {
   const list = String(text ?? '').split(/\r?\n/).map(l => l.replace(/\s+/g, ' ').trim());

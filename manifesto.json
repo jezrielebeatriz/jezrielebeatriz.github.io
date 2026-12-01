@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-01T18:08:11.154Z",
+  "generatedAt": "2026-12-01T19:25:54.561Z",
   "files": [
     {
       "file": "admin.html",
-      "bytes": 21861,
-      "sha256": "9c6bade2524771aa6c3d671ba39345c873224d77d86d3654166cd25c8e98e7c5"
+      "bytes": 21939,
+      "sha256": "13157215de714beb51ac23d432d6ea7545d27a19ee2a09b3fd35f7bb6d354b18"
     },
     {
       "file": "style.css",
@@ -13,18 +13,18 @@
     },
     {
       "file": "admin.mjs",
-      "bytes": 28813,
-      "sha256": "0ec218e632fbfc24a5062cab6251933867e20f979b0876729afb117fbe8ce4e8"
+      "bytes": 29004,
+      "sha256": "71c09ddefd86c25320b8ce4d73634cf94687f8b12f149dab0c11e9c7bb90cf55"
     },
     {
       "file": "admin-acesso.mjs",
       "bytes": 8887,
-      "sha256": "14b86e5b7496d2ec58f0f4e20e9ad16d5375a5e8565affcdb2cbf6136fb3eb25"
+      "sha256": "de0bcf4065021ee8dfbcc812422775dec4b7cf680e023ea5e2a56fde41aea74a"
     },
     {
       "file": "domain.mjs",
-      "bytes": 8199,
-      "sha256": "80147884202eef5363adabb37ee8feb9bc3b7a5c15ceb06076871bcd50cbafa4"
+      "bytes": 8897,
+      "sha256": "fe0cb694dba7ba30095450d99b175d95df56cf257ea1eb879d1d3ae8cbb367a3"
     },
     {
       "file": ".nojekyll",
@@ -34,7 +34,7 @@
     {
       "file": "index.html",
       "bytes": 17655,
-      "sha256": "24aa8d7befcd16a32b12fa72e1e74e4afe524b23e1c6c6e97410ae00f9d52261"
+      "sha256": "17ff2fc97368b786905993ebb93332fc53ffcb3b383e4984cb35858f742d24df"
     },
     {
       "file": "theme.css",
@@ -44,12 +44,12 @@
     {
       "file": "app.mjs",
       "bytes": 17059,
-      "sha256": "d4183bb3c3c05fb0a76c0d19e17e785674588d452149eb21be5d1327b218ad55"
+      "sha256": "c75278866363f2032cbcc9fd6142613233f9ccf9d11a129465a555ffa0cb291c"
     },
     {
       "file": "book-controller.mjs",
       "bytes": 21987,
-      "sha256": "6164396c1990935c1ab27cde0ef4f7259dbbe5bd07b91cd8bf0f45d21ef08544"
+      "sha256": "93ededaa5205e663ee6336c011f21b0b5448842d70587a2365322bb6ea679f88"
     },
     {
       "file": "motion-controller.mjs",
@@ -63,18 +63,18 @@
     },
     {
       "file": "rsvp-controller.mjs",
-      "bytes": 17253,
-      "sha256": "5ec58dea713795ad14277b0b9a29ff8e812dbabaebcc4e39b164e45bdda7dd87"
+      "bytes": 17384,
+      "sha256": "3c8235d12e1f251a18f5d98a854ca439c05c45360ca953c562f73211c792b820"
     },
     {
       "file": "share.mjs",
-      "bytes": 4691,
-      "sha256": "56c6ffd83080300e8dc2c813e292e145b6a809c42648d7132734f79ea57a1dca"
+      "bytes": 5139,
+      "sha256": "32bc7c1ba248fc9a16a26e417bd3820bef2129c9ba1c1a94a0c04eab09e60b23"
     },
     {
       "file": "config.mjs",
       "bytes": 2442,
-      "sha256": "41db338adc4cd1c3e88042af19ecc0ea831eecc2e652fc454585e32c956ea8dc"
+      "sha256": "24bd285bceda1c8725923ce69fecc61cf7a3b8d0cbdbce5794af566accdf60c2"
     },
     {
       "file": "textos.mjs",
@@ -89,7 +89,7 @@
     {
       "file": "abertura.mjs",
       "bytes": 9728,
-      "sha256": "6c5119415ac321b59301d715db698f28c29469d82c2d5570a790e2c17f353bbd"
+      "sha256": "3740973764a2bae76147ef2f6800d0b2097662ca0677b51988bc983e9e80b2ae"
     },
     {
       "file": "fotos.mjs",
@@ -104,17 +104,17 @@
     {
       "file": "demo/index.html",
       "bytes": 3503,
-      "sha256": "49e938ddb20d9f2a5bbbff13dc0d4b3d1c41eedfb64796972b0eaf1789410263"
+      "sha256": "778011fe93309c37edd67c45f2aeb8f0896035afda55dd139e740339f317c3ce"
     },
     {
       "file": "demo/demo.mjs",
       "bytes": 4517,
-      "sha256": "7e6264877e591eb68bf7aee97945a7fb3dcd0327b24af9aeb0265b2b69d64ea8"
+      "sha256": "badd1a189734debec84a51dff9cd4632a698135f5ec414ea77aa10f43088c379"
     },
     {
       "file": "demo/demo-lab.mjs",
       "bytes": 4626,
-      "sha256": "d1d89ca7bbbecda30cfbfe12b306f9ed90d949dcd79e2671a316a29eb8a93af6"
+      "sha256": "2334e2e707ba9dbc9f4b76248b5eaf76e96cf0bcb02990dfc50472fb3895d019"
     },
     {
       "file": "assets/flores-v2-480.webp",

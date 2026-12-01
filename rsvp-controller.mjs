@@ -1,7 +1,7 @@
 // Painel de resposta (RSVP) sobre o cenário, FORA do livro (sem captura de gestos de folha).
 // Nunca usa innerHTML com dados do convite/link/rascunho: tudo via textContent/atributos.
-import { validatePeople } from './domain.mjs?v=202612011808';
-import { montarMensagem, linkWhatsApp, chaveRascunho, lerRascunho, gravarRascunho, mensagemAlternativa } from './share.mjs?v=202612011808';
+import { validatePeople } from './domain.mjs?v=202612011925';
+import { montarMensagem, nomeTravado, linkWhatsApp, chaveRascunho, lerRascunho, gravarRascunho, mensagemAlternativa } from './share.mjs?v=202612011925';
 
 const STATUS = [
   { v: 'vai', rotulo: 'Vou' },
@@ -64,7 +64,7 @@ export class RsvpController {
   #iniciarPessoas() {
     const inv = this.invite;
     const base = Array.from({ length: inv.capacity }, (_, i) => ({
-      name: i === 0 ? inv.name : (inv.acompanhantes?.[i - 1] ?? ''),
+      name: nomeTravado(inv, i),
       status: '',
     }));
     const rasc = this.#carregar();
@@ -207,8 +207,10 @@ export class RsvpController {
     const legenda = titular ? 'Você' : `Acompanhante ${i}`;
     const fs = h('fieldset', { class: 'person', 'data-i': i });
     fs.append(h('legend', { class: 'person__legend' }, legenda));
-    if (titular) fs.append(h('p', { class: 'person__name' }, this.invite.name));
-    const grupo = h('div', { class: 'seg', role: 'radiogroup', 'aria-label': `Resposta de ${titular ? this.invite.name : legenda.toLowerCase()}` });
+    // Titular e acompanhantes cadastrados com nome aparecem como texto fixo (01/12/2026); só as vagas sem nome têm campo.
+    const fixo = nomeTravado(this.invite, i);
+    if (fixo) fs.append(h('p', { class: 'person__name' }, fixo));
+    const grupo = h('div', { class: 'seg', role: 'radiogroup', 'aria-label': `Resposta de ${fixo || legenda.toLowerCase()}` });
     for (const s of STATUS) {
       const id = `st-${i}-${s.v}`;
       const input = h('input', { type: 'radio', name: `st-${i}`, id, value: s.v });
@@ -217,7 +219,7 @@ export class RsvpController {
       grupo.append(h('label', { class: 'seg__opt', for: id }, input, h('span', {}, s.rotulo)));
     }
     fs.append(grupo);
-    if (!titular) {
+    if (!fixo) {
       const id = `nome-${i}`;
       const nome = h('input', { type: 'text', id, class: 'field', maxlength: '100', autocomplete: 'off', autocapitalize: 'words', spellcheck: 'false', 'data-nome': i, placeholder: 'Nome completo do acompanhante' });
       nome.value = p.name;
@@ -246,7 +248,7 @@ export class RsvpController {
       if (nome.length > 100) erros.push({ i, campo: 'nome', msg: 'Use nomes com até 100 caracteres.' });
       if (p.status === 'vai' && nome) {
         const k = nome.toLocaleLowerCase('pt-BR');
-        if (going.has(k)) erros.push({ i, campo: i === 0 ? 'status' : 'nome', msg: `O nome “${nome}” se repete entre as pessoas que vão. Diferencie os nomes.` });
+        if (going.has(k)) erros.push({ i, campo: nomeTravado(this.invite, i) ? 'status' : 'nome', msg: `O nome “${nome}” se repete entre as pessoas que vão. Diferencie os nomes.` });
         else going.set(k, i);
       }
     });
@@ -272,7 +274,7 @@ export class RsvpController {
   }
 
   #normalizadas() {
-    return this.people.map((p, i) => ({ name: i === 0 ? this.invite.name : String(p.name ?? '').trim(), status: p.status }));
+    return this.people.map((p, i) => ({ name: nomeTravado(this.invite, i) || String(p.name ?? '').trim(), status: p.status }));
   }
 
   mensagem() {

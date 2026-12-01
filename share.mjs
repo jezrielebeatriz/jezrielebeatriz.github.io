@@ -1,13 +1,18 @@
 // Mensagem e links de compartilhamento do RSVP. Sem número de telefone: o WhatsApp apresenta os contatos.
-import { rsvpMessage, readInvite } from './domain.mjs?v=202612011808';
+import { rsvpMessage, readInvite } from './domain.mjs?v=202612011925';
 
 export const WA_GENERICO = 'https://wa.me/?text=';
 export const MAX_DEMO = 20;
 
+/* Nomes travados (Will, 01/12/2026): o titular e os acompanhantes que os noivos cadastraram com nome ficam fixos;
+   o convidado só marca se cada um vai. Vagas sem nome ("") continuam para o convidado preencher. */
+export const nomeTravado = (invite, i) => (i === 0 ? invite.name : String(invite.acompanhantes?.[i - 1] ?? ''));
+
 /** Mensagem pronta; no modo demonstrativo leva o prefixo [TESTE]. Lança erro se a resposta não respeitar o convite. */
 export function montarMensagem(invite, people, { casal, dataTexto, demo = false }) {
   // Quebras de linha/espaços repetidos nos nomes de acompanhantes viram um espaço (cada pessoa ocupa uma linha da mensagem).
-  const limpas = people.map((p, i) => (i === 0 || !p ? p : { ...p, name: String(p.name ?? '').replace(/\s+/g, ' ').trim() }));
+  // Nome cadastrado pelos noivos prevalece sobre o que vier do formulário ou rascunho.
+  const limpas = people.map((p, i) => (i === 0 || !p ? p : { ...p, name: nomeTravado(invite, i) || String(p.name ?? '').replace(/\s+/g, ' ').trim() }));
   const texto = rsvpMessage(invite, limpas, casal, dataTexto);
   return demo ? `[TESTE] ${texto}` : texto;
 }
@@ -76,7 +81,7 @@ export function lerRascunho(storage, chave, invite) {
     const raw = JSON.parse(storage.getItem(chave) || 'null');
     if (!raw || raw.v !== 1 || !Array.isArray(raw.people) || raw.people.length !== invite.capacity) return null;
     const people = raw.people.map((p, i) => ({
-      name: i === 0 ? invite.name : String(p?.name ?? '').slice(0, 100),
+      name: nomeTravado(invite, i) || String(p?.name ?? '').slice(0, 100),
       status: ['vai', 'nao', 'pendente', ''].includes(p?.status) ? p.status : '',
     }));
     return { people, wa: raw.wa === true };
