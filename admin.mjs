@@ -1,5 +1,5 @@
-import { validateRow, inviteLinkV2, adminTotals, parseBackup, csvCell, parseNomesAcompanhantes, isDemoBackup } from './domain.mjs?v=202611261730';
-import * as A from './admin-acesso.mjs?v=202611261730';
+import { validateRow, inviteLinkV2, adminTotals, parseBackup, csvCell, parseNomesAcompanhantes, isDemoBackup } from './domain.mjs?v=202612011757';
+import * as A from './admin-acesso.mjs?v=202612011757';
 const $=s=>document.querySelector(s), esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // `?demo=1` abre o painel sobre a lista de demonstração (namespace jb-demo-v2:*), sem tocar a lista real.
 // Demo fica sem senha: só tem dados fictícios e nunca lê/escreve a lista real; a senha não protegeria nada de valor.
@@ -13,10 +13,10 @@ function saveMeta(){try{store.set(A.CHAVE_META,JSON.stringify(meta));}catch{}}
 async function persist(next){const checked=parseBackup(JSON.stringify({version:1,rows:next}));
   if(DEMO)localStorage.setItem(key,JSON.stringify({version:1,demo:true,rows:checked}));
   else{if(!sessionKey)throw Error('Painel bloqueado. Desbloqueie com a senha.');const novo=await A.gravarCofre(vault,sessionKey,checked);localStorage.setItem(key,JSON.stringify(novo));vault=novo;meta=A.registrarAlteracao(meta);saveMeta();}
-  rows=checked;updateBackupUi();}
+  rows=checked;updateBackupUi();verificarLembrete();}
 function fmtData(iso){try{return new Date(iso).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}catch{return iso}}
 const plural=n=>n+' '+(n===1?'alteração':'alterações');
-function updateBackupUi(){if(DEMO){$('#backup-banner').hidden=true;$('#backup-status').textContent='';return;}
+function updateBackupUi(){if(DEMO){$('#backup-banner').hidden=true;$('#backup-status').textContent='';$('#persist-status').textContent='';return;}
   const n=meta.alteracoes;$('#backup-banner').hidden=n===0;$('#backup-banner-texto').textContent=n?plural(n)+' sem backup.':'';
   $('#backup-status').textContent=meta.ultimoBackup?'Último backup exportado neste navegador: '+fmtData(meta.ultimoBackup)+' · '+plural(n)+' desde então.':'Nenhum backup exportado ainda neste navegador · '+plural(n)+'.';}
 // V1 retirada da publicação (26/11/2026). No pacote publicado a V2 fica na raiz: preparar-publicacao.mjs troca 'v2/index.html' por './'.
@@ -24,6 +24,20 @@ const baseV2=new URL('./',location.href).href;
 function linkV2(row){const href=inviteLinkV2(baseV2,row);if(!DEMO)return href;const u=new URL(href);u.searchParams.set('demo','1');return u.href;}
 // Rascunho da mensagem de envio (texto a revisar com o casal). Abre o WhatsApp sem destinatário: quem envia é a pessoa.
 function mensagemEnvio(row){const primeiro=/^fam[ií]lia\s/i.test(row.name)?row.name:row.name.split(' ')[0];return `Olá, ${primeiro}! Com muita alegria, Jezriel e Beatriz convidam ${row.capacity>1?"vocês":"você"} para o casamento. ${row.capacity>1?"O convite de vocês":"Seu convite"} está aqui:\n${linkV2(row)}`;}
+
+/* ---------- armazenamento persistente (01/12/2026) ---------- */
+// Pede ao navegador para não apagar a lista sozinho (falta de espaço, dias sem uso no Safari). Chrome decide sem perguntar; pode negar.
+let persistEstado='indisponivel';
+async function pedirPersistencia(){if(DEMO)return;try{const s=navigator.storage;if(!s||typeof s.persist!=='function'){persistEstado='indisponivel';}else{persistEstado=(await s.persisted?.())||(await s.persist())?'ativa':'negada';}}catch{persistEstado='indisponivel';}$('#persist-status').textContent=A.textoPersistencia(persistEstado);}
+
+/* ---------- lembrete de backup em pop-up (01/12/2026) ---------- */
+function verificarLembrete(){if(DEMO||!sessionKey||corrupt||sheetAberta||!$('#lembrete').hidden)return;if(!A.precisaLembrete(meta))return;
+  $('#lembrete-texto').textContent=plural(meta.alteracoes)+' ainda não '+(meta.alteracoes===1?'está':'estão')+' em nenhum backup. '+(meta.ultimoBackup?'Último backup: '+fmtData(meta.ultimoBackup)+'.':'Nenhum backup foi feito neste navegador.');
+  $('#lembrete').hidden=false;$('#lembrete-fazer').focus({preventScroll:true});}
+function fecharLembrete(){$('#lembrete').hidden=true;}
+$('#lembrete-fazer').addEventListener('click',()=>{fecharLembrete();exportar();toast('Backup baixado. Guarde o arquivo em local privado.');});
+$('#lembrete-depois').addEventListener('click',()=>{meta=A.adiarLembrete(meta);saveMeta();fecharLembrete();toast('Vamos lembrar de novo mais tarde.');});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#lembrete').hidden)$('#lembrete-depois').click();});
 
 /* ---------- toast ---------- */
 let toastTimer=null;
@@ -36,7 +50,8 @@ function abrirSheet(id,origem){if(sheetAberta&&sheetAberta!==id)fecharSheet({sem
   const foco=$(id).querySelector('[data-autofocus]')||$(id).querySelector('[data-close]');foco?.focus({preventScroll:true});}
 function fecharSheet({semHistorico=false,semFoco=false}={}){if(!sheetAberta)return;$(sheetAberta).hidden=true;$('#sheet-bg').hidden=true;document.body.style.overflow='';if(sheetAberta==='#sheet-convite')abertoId=null;sheetAberta=null;
   if(sheetComHistorico&&!semHistorico){sheetComHistorico=false;try{history.back();}catch{}}
-  if(!semFoco&&sheetOrigem?.isConnected)sheetOrigem.focus({preventScroll:true});}
+  if(!semFoco&&sheetOrigem?.isConnected)sheetOrigem.focus({preventScroll:true});
+  setTimeout(verificarLembrete,0);}
 window.addEventListener('popstate',()=>{sheetComHistorico=false;if(sheetAberta)fecharSheet({semHistorico:true});});
 $('#sheet-bg').addEventListener('click',()=>fecharSheet());
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheetAberta)fecharSheet();});
@@ -126,9 +141,9 @@ $('#cancel-import').addEventListener('click',()=>{candidate=null;$('#import-prev
 
 // ---- Proteção local por senha ----
 const show=(id,on)=>{$(id).hidden=!on;};
-function showPanel(){show('#gate',false);show('#intro',false);show('#painel',true);$('#prot-bar').hidden=DEMO;$('#bloquear').hidden=DEMO;draw();updateBackupUi();}
+function showPanel(){show('#gate',false);show('#intro',false);show('#painel',true);$('#prot-bar').hidden=DEMO;$('#bloquear').hidden=DEMO;draw();updateBackupUi();pedirPersistencia();verificarLembrete();}
 function showGate(which){fecharSheet({semFoco:true});show('#painel',false);show('#intro',true);show('#gate',true);show('#form-criar',which==='criar');show('#form-entrar',which==='entrar');}
-function lock(msg){sessionKey=null;rows=[];candidate=null;$('#list').innerHTML='';$('#stats').innerHTML='';$('#list-info').textContent='';$('#add-form').reset();$('#search').value='';filtro='todos';abertoId=null;$('#convite-body').innerHTML='';['#action-feedback','#add-feedback','#backup-feedback'].forEach(id=>$(id).textContent='');$('#import-preview').hidden=true;show('#form-troca',false);$('#form-troca').reset();
+function lock(msg){fecharLembrete();sessionKey=null;rows=[];candidate=null;$('#list').innerHTML='';$('#stats').innerHTML='';$('#list-info').textContent='';$('#add-form').reset();$('#search').value='';filtro='todos';abertoId=null;$('#convite-body').innerHTML='';['#action-feedback','#add-feedback','#backup-feedback'].forEach(id=>$(id).textContent='');$('#import-preview').hidden=true;show('#form-troca',false);$('#form-troca').reset();
   showGate('entrar');$('#senha-entrar').value='';$('#entrar-feedback').textContent=msg||'';$('#senha-entrar').focus();}
 function readTries(){try{return JSON.parse(store.get(A.CHAVE_TENTATIVAS))||{n:0,ate:0}}catch{return{n:0,ate:0}}}
 function boot(){
