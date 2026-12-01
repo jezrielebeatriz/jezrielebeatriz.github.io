@@ -1,7 +1,7 @@
 // Proteção local por senha do painel dos noivos (WebCrypto, sem dependências).
 // Não é segurança de servidor: dissuade quem apenas pega o aparelho/navegador e protege o localStorage em repouso.
 // A senha nunca é guardada; só um verificador derivado (PBKDF2-SHA-256 + sal aleatório) e a lista cifrada (AES-GCM, IV novo a cada gravação).
-import { parseBackup } from './domain.mjs?v=202612011757';
+import { parseBackup } from './domain.mjs?v=202612011808';
 
 export const ITERACOES = 250_000;
 export const SENHA_MIN = 8;
@@ -118,6 +118,16 @@ export function textoPersistencia(estado) {
   if (estado === 'ativa') return 'Proteção do navegador: ativa. Ele não deve apagar a lista sozinho (limpar dados do navegador ainda apaga).';
   if (estado === 'negada') return 'Proteção do navegador: não concedida. O navegador pode apagar a lista se faltar espaço ou após dias sem uso. Adicionar o painel à tela inicial ajuda; o backup continua sendo a garantia.';
   return 'Proteção do navegador: indisponível neste navegador. O backup é a única garantia.';
+}
+
+/* Compartilhar o backup logo após baixar (Will, 01/12/2026): Web Share API com arquivo (Chrome Android, Safari iOS).
+   O Chrome não aceita compartilhar .json; nesse caso o mesmo conteúdo vai como .txt (texto puro), que a restauração também aceita.
+   Retorna o File a compartilhar ou null quando o navegador não compartilha arquivos (aí fica só o download). */
+export function arquivoParaCompartilhar(conteudo, nomeJson, nav = globalThis.navigator) {
+  if (!nav || typeof nav.share !== 'function' || typeof nav.canShare !== 'function' || typeof File !== 'function') return null;
+  const opcoes = [new File([conteudo], nomeJson, { type: 'application/json' }), new File([conteudo], nomeJson.replace(/\.json$/i, '') + '.txt', { type: 'text/plain' })];
+  for (const f of opcoes) { try { if (nav.canShare({ files: [f] })) return f; } catch { /* tenta o próximo */ } }
+  return null;
 }
 
 /** Conteúdo do backup JSON (legível, não cifrado, compatível com parseBackup). */

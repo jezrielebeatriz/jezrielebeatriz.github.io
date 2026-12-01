@@ -1,5 +1,5 @@
-import { validateRow, inviteLinkV2, adminTotals, parseBackup, csvCell, parseNomesAcompanhantes, isDemoBackup } from './domain.mjs?v=202612011757';
-import * as A from './admin-acesso.mjs?v=202612011757';
+import { validateRow, inviteLinkV2, adminTotals, parseBackup, csvCell, parseNomesAcompanhantes, isDemoBackup } from './domain.mjs?v=202612011808';
+import * as A from './admin-acesso.mjs?v=202612011808';
 const $=s=>document.querySelector(s), esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // `?demo=1` abre o painel sobre a lista de demonstração (namespace jb-demo-v2:*), sem tocar a lista real.
 // Demo fica sem senha: só tem dados fictícios e nunca lê/escreve a lista real; a senha não protegeria nada de valor.
@@ -35,7 +35,7 @@ function verificarLembrete(){if(DEMO||!sessionKey||corrupt||sheetAberta||!$('#le
   $('#lembrete-texto').textContent=plural(meta.alteracoes)+' ainda não '+(meta.alteracoes===1?'está':'estão')+' em nenhum backup. '+(meta.ultimoBackup?'Último backup: '+fmtData(meta.ultimoBackup)+'.':'Nenhum backup foi feito neste navegador.');
   $('#lembrete').hidden=false;$('#lembrete-fazer').focus({preventScroll:true});}
 function fecharLembrete(){$('#lembrete').hidden=true;}
-$('#lembrete-fazer').addEventListener('click',()=>{fecharLembrete();exportar();toast('Backup baixado. Guarde o arquivo em local privado.');});
+$('#lembrete-fazer').addEventListener('click',()=>{fecharLembrete();exportar();toast('Backup baixado. Escolha onde guardar uma cópia, se o aparelho oferecer.');});
 $('#lembrete-depois').addEventListener('click',()=>{meta=A.adiarLembrete(meta);saveMeta();fecharLembrete();toast('Vamos lembrar de novo mais tarde.');});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#lembrete').hidden)$('#lembrete-depois').click();});
 
@@ -132,8 +132,16 @@ $('#add-form').addEventListener('submit',async event=>{event.preventDefault();if
 /* ---------- menu: backup, CSV, restauração ---------- */
 $('#abrir-menu').addEventListener('click',e=>{updateBackupUi();abrirSheet('#sheet-menu',e.currentTarget);});
 function download(content,name,type){const url=URL.createObjectURL(new Blob([content],{type}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);}
-function exportar(){if(corrupt||(!DEMO&&!sessionKey)){$('#backup-feedback').textContent='A lista não foi carregada. Preserve o armazenamento original e restaure um backup válido.';return;}download(A.montarBackup(rows,{demo:DEMO}),(DEMO?'DEMO-':'')+'convites-backup-'+new Date().toISOString().slice(0,10)+'.json','application/json');if(!DEMO){meta=A.registrarBackup(meta);saveMeta();}updateBackupUi();$('#backup-feedback').textContent='Backup preparado e download iniciado. Confira se o arquivo foi salvo e guarde-o em local privado: ele não é cifrado.';}
-$('#backup').addEventListener('click',exportar);$('#backup-banner-btn').addEventListener('click',()=>{exportar();toast('Backup baixado. Guarde o arquivo em local privado.');});
+function exportar(){if(corrupt||(!DEMO&&!sessionKey)){$('#backup-feedback').textContent='A lista não foi carregada. Preserve o armazenamento original e restaure um backup válido.';return;}
+  const conteudo=A.montarBackup(rows,{demo:DEMO}),nome=(DEMO?'DEMO-':'')+'convites-backup-'+new Date().toISOString().slice(0,10)+'.json';
+  download(conteudo,nome,'application/json');if(!DEMO){meta=A.registrarBackup(meta);saveMeta();}updateBackupUi();
+  $('#backup-feedback').textContent='Backup preparado e download iniciado. Confira se o arquivo foi salvo e guarde-o em local privado: ele não é cifrado.';
+  // 01/12/2026: logo depois do download, abre o compartilhamento do aparelho (Drive, WhatsApp...) quando o navegador permite arquivos.
+  const arquivo=A.arquivoParaCompartilhar(conteudo,nome);
+  if(arquivo){navigator.share({files:[arquivo],title:'Backup da lista de convites',text:'Backup da lista de convites (não cifrado). Guarde só em local privado: Drive pessoal ou conversa só sua.'})
+    .then(()=>{$('#backup-feedback').textContent='Backup baixado e compartilhado. Ele não é cifrado: deixe só em local privado.';})
+    .catch(e=>{if(e?.name!=='AbortError')$('#backup-feedback').textContent='Backup baixado. O compartilhamento não abriu neste aparelho; envie o arquivo baixado manualmente se quiser uma cópia.';});}}
+$('#backup').addEventListener('click',exportar);$('#backup-banner-btn').addEventListener('click',()=>{exportar();toast('Backup baixado. Escolha onde guardar uma cópia, se o aparelho oferecer.');});
 $('#csv').addEventListener('click',()=>{download('﻿'+[['Código','Titular','Vagas totais','Status','Pessoas confirmadas','Link enviado','Acompanhantes (nomes)'],...rows.map(r=>[r.id,r.name,r.capacity,r.status,r.confirmed,r.enviado?'sim':'não',(r.acompanhantes||[]).join(' | ')])].map(row=>row.map(csvCell).join(';')).join('\r\n'),'lista-convidados.csv','text/csv;charset=utf-8');});
 $('#import').addEventListener('change',async event=>{candidate=null;$('#import-preview').hidden=true;const file=event.target.files[0];try{if(!file)return;if(file.size>2_000_000)throw Error('Backup muito grande.');const text=await file.text();candidate=parseBackup(text);candidateDemo=isDemoBackup(text);$('#demo-import-box').hidden=candidateDemo===DEMO;$('#demo-import-ok').checked=false;const total=adminTotals(candidate);$('#import-description').textContent=`O backup contém ${candidate.length} convites, ${total.capacity} vagas e ${total.confirmed} pessoas confirmadas. A restauração substituirá a lista atual de ${rows.length} convites. Exporte a lista atual antes de prosseguir.${candidateDemo&&!DEMO?' ATENÇÃO: este backup é de DEMONSTRAÇÃO (dados fictícios).':''}${!candidateDemo&&DEMO?' ATENÇÃO: este backup é da lista REAL e você está no painel de demonstração.':''}`;$('#import-preview').hidden=false;}catch(error){$('#backup-feedback').textContent=error.message;}event.target.value='';});
 $('#confirm-import').addEventListener('click',async()=>{if(!candidate)return;if(candidateDemo!==DEMO&&!$('#demo-import-ok').checked){$('#backup-feedback').textContent=candidateDemo?'Este backup é de demonstração. Marque a confirmação explícita para colocá-lo na lista real.':'Este backup é da lista real. Marque a confirmação explícita para colocá-lo na demonstração.';return;}try{await persist(candidate);if(!DEMO){meta={...meta,alteracoes:0};saveMeta();updateBackupUi();}candidate=null;corrupt=false;$('#storage-error').hidden=true;$('#add-form button[type=submit]').disabled=false;$('#backup').disabled=false;$('#csv').disabled=false;$('#import-preview').hidden=true;draw();$('#backup-feedback').textContent='Backup restaurado neste navegador.';}catch(error){$('#backup-feedback').textContent=`Não foi possível restaurar: ${error.message}`;}});
