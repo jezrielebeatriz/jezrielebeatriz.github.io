@@ -1,7 +1,7 @@
 // Configuração pública da V2. NÃO colocar tokens ou lista de convidados aqui.
 // WhatsApp de destino: número do noivo informado e autorizado por Will em 17/11/2026 (ver DECISOES.md).
 // Vazio = o convidado escolhe o contato no próprio WhatsApp (comportamento anterior).
-import { fotosProvisorias } from './fotos.mjs?v=202612051802';
+import { fotosProvisorias } from './fotos.mjs?v=202612051902';
 
 const base = {
   casal: 'Jezriel e Beatriz',
@@ -23,11 +23,11 @@ const base = {
   fotos: [1, 2, 3].map((n) => ({ src: `assets/fotos/casal-${n}-480.webp`, srcset: `assets/fotos/casal-${n}-480.webp 480w, assets/fotos/casal-${n}-960.webp 960w`, w: 480, h: 854, alt: 'Jezriel e Beatriz', foco: '50% 38%' })),
   fotosProvisorias: false,
   /**
-   * Lista de presentes: link externo (Lista Ideal), pedido dos noivos em 21/11/2026.
+   * Lista de presentes: link externo. Desde 05/12/2026 (Will): lista de afiliados no Mercado Livre (antes: Lista Ideal, 21/11/2026).
    * >>> Quando o casal mandar o link, COLAR AQUI em `link` (entre as aspas) e publicar. <<<
    * Vazio = o botão aparece desativado com "O link da lista chega em breve". `ativa: false` remove a folha.
    */
-  presentes: { ativa: true, link: 'https://cha-de-casa-nova-z5ab.listaideal.com.br/pt', site: 'Lista Ideal' },
+  presentes: { ativa: true, link: 'https://meli.la/1apJyda', site: 'Mercado Livre' },
   /**
    * Presente em Pix (Will, 05/12/2026): folha depois da lista, para transferir direto para o noivo.
    * chave = celular do noivo (chave Pix informada por Will). nome = titular completo (Will, 05/12/2026). nome/cidade entram no código Pix (sem acento; o app do banco

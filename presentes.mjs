@@ -1,7 +1,7 @@
 // Lista de presentes por LINK EXTERNO (21/11/2026, pedido dos noivos via Will). Ver docs/V2-PRESENTES.md.
 //
 // - Uma FOLHA do livro, logo depois da Celebração: chamada curta + botão "Ver lista de presentes ↗",
-//   que abre a página da lista no site Lista Ideal em nova aba. A reserva sem repetição fica com o site da lista.
+//   que abre a lista externa em nova aba (Mercado Livre desde 05/12/2026; não reserva itens: ver textos.mjs → presentes.nota).
 // - O link vem de config.mjs → presentes.link. Vazio = o botão aparece desativado com "Link da lista em breve".
 // - Só http(s) é aceito (javascript:, data: e texto solto viram ''). Nada de innerHTML: tudo por textContent/atributos.
 

@@ -46,10 +46,14 @@ export function montarTextos({ nome = null, vagas = 1 } = {}) {
       eyebrow: 'Lista de presentes',
       titulo: ['Um presente,', 'se quiser.'],
       texto: plural
-        ? 'A presença de vocês já é o nosso maior presente. Se quiserem nos mimar, preparamos uma lista com carinho.'
-        : 'A sua presença já é o nosso maior presente. Se quiser nos mimar, preparamos uma lista com carinho.',
+        ? 'A presença de vocês já é o nosso maior presente. Se quiserem nos mimar, separamos no Mercado Livre algumas coisas para o nosso novo lar.'
+        : 'A sua presença já é o nosso maior presente. Se quiser nos mimar, separamos no Mercado Livre algumas coisas para o nosso novo lar.',
       botao: 'Ver lista de presentes',
-      nota: (site) => `A lista abre no site ${site}.`,
+      // Lista do Mercado Livre (05/12/2026): não reserva item nem marca o que já foi comprado, e a entrega vai para o endereço
+      // que o comprador digitar. Por isso a nota orienta pedir o endereço ao noivo, que anota o presente para não repetir.
+      nota: (site) => (plural
+        ? `A lista abre no ${site}. Ao comprar, chamem o Jezriel no WhatsApp: ele passa o endereço de entrega e anota o presente para não repetir.`
+        : `A lista abre no ${site}. Ao comprar, chame o Jezriel no WhatsApp: ele passa o endereço de entrega e anota o presente para não repetir.`),
       emBreve: 'O link da lista chega em breve.',
       dicaPix: plural ? 'Preferem um Pix? Está na próxima página.' : 'Prefere um Pix? Está na próxima página.',
     },
