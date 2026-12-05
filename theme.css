@@ -435,3 +435,31 @@ textarea.field{min-height:200px;resize:vertical}
 .stage[data-layout=wide] .gifts__orn{display:none}
 .stage[data-layout=wide] .gifts__title{font-size:calc(var(--u) * 28)}
 .stage[data-layout=wide] .sheet--gifts .btn{margin-top:calc(var(--u) * 12)}
+
+/* ===== Presente em Pix (05/12/2026): folha depois da lista. QR + chave lado a lado para caber em 320×568 ===== */
+.gifts__dica-pix{margin-top:calc(var(--u) * 6);font-style:italic;font-family:var(--serif);font-size:max(14px,calc(var(--u) * 14.5));color:var(--clay-dark)}
+.sheet--pix .gifts__title{font-size:calc(var(--u) * 30)}
+.sheet--pix .btn{padding:0 calc(var(--u) * 18)}
+.sheet--pix .gifts__text{margin-top:calc(var(--u) * 10)}
+.pix__card{display:flex;align-items:center;gap:calc(var(--u) * 14);margin-top:calc(var(--u) * 16);max-width:calc(var(--u) * 312)}
+.pix__qr{flex:0 0 auto;width:calc(var(--u) * 118);min-width:112px;margin:0;padding:5px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 1px 0 rgba(31,42,28,.04)}
+.pix__qr-svg{display:block;width:100%;height:auto}
+.pix__dados{display:flex;flex-direction:column;gap:3px;min-width:0;text-align:left}
+.pix__rotulo{font-family:var(--sans);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.pix__chave{font-family:var(--sans);font-weight:600;font-size:max(17px,calc(var(--u) * 18));letter-spacing:.01em;color:var(--ink);white-space:nowrap;user-select:all;-webkit-user-select:all}
+.pix__quem{font-family:var(--serif);font-style:italic;font-size:max(14px,calc(var(--u) * 15));color:var(--clay-dark)}
+.pix__acoes{display:flex;flex-wrap:wrap;align-items:center;gap:0 calc(var(--u) * 10);margin:0}
+.sheet--pix .pix__acoes .btn{margin-top:calc(var(--u) * 16)}
+.pix__link{min-height:44px;margin-top:calc(var(--u) * 16);padding:0 4px;border:0;background:none;font-family:var(--sans);font-size:15px;color:var(--clay-dark);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.pix__status{min-height:1.3em;margin:4px 0 0;font-family:var(--sans);font-size:13px;line-height:1.35;color:var(--clay-dark)}
+.pix__status:empty{min-height:0}
+.pix__nota{margin-top:calc(var(--u) * 6);max-width:calc(var(--u) * 300);line-height:1.4}
+.pix__area{position:fixed;top:0;left:-9999px;opacity:0}
+/* Celular deitado/tela larga: texto e botões à esquerda, QR e chave numa coluna à direita (sem rolar). */
+.stage[data-layout=wide] .sheet--pix .sheet__inner{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:calc(var(--u) * 28);align-content:center;justify-content:start}
+.stage[data-layout=wide] .sheet--pix .sheet__inner>*{grid-column:1}
+.stage[data-layout=wide] .sheet--pix .pix__card{grid-column:2;grid-row:1 / span 7;flex-direction:column;align-items:flex-start;align-self:center;margin-top:0;gap:calc(var(--u) * 8)}
+.stage[data-layout=wide] .pix__qr{width:calc(var(--u) * 104)}
+.stage[data-layout=wide] .sheet--pix .gifts__title{font-size:calc(var(--u) * 26)}
+.stage[data-layout=wide] .sheet--pix .gifts__text{max-width:calc(var(--u) * 340)}
+.stage[data-layout=wide] .sheet--pix .pix__acoes .btn,.stage[data-layout=wide] .pix__link{margin-top:calc(var(--u) * 8)}

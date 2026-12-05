@@ -1,6 +1,6 @@
 // Interface do laboratório V2 (dados fictícios). Textos entram via textContent.
-import { adminTotals } from '../domain.mjs?v=202612011925';
-import { cenarios, linkCenario, semearDemo, resumoLimpeza, exportarDemo, reiniciarDemo, CHAVE_LISTA_DEMO } from './demo-lab.mjs?v=202612011925';
+import { adminTotals } from '../domain.mjs?v=202612051802';
+import { cenarios, linkCenario, semearDemo, resumoLimpeza, exportarDemo, reiniciarDemo, CHAVE_LISTA_DEMO } from './demo-lab.mjs?v=202612051802';
 
 const $ = (id) => document.getElementById(id);
 let storage = null;

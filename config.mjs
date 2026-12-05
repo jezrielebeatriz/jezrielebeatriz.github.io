@@ -1,7 +1,7 @@
 // Configuração pública da V2. NÃO colocar tokens ou lista de convidados aqui.
 // WhatsApp de destino: número do noivo informado e autorizado por Will em 17/11/2026 (ver DECISOES.md).
 // Vazio = o convidado escolhe o contato no próprio WhatsApp (comportamento anterior).
-import { fotosProvisorias } from './fotos.mjs?v=202612011925';
+import { fotosProvisorias } from './fotos.mjs?v=202612051802';
 
 const base = {
   casal: 'Jezriel e Beatriz',
@@ -28,6 +28,13 @@ const base = {
    * Vazio = o botão aparece desativado com "O link da lista chega em breve". `ativa: false` remove a folha.
    */
   presentes: { ativa: true, link: 'https://cha-de-casa-nova-z5ab.listaideal.com.br/pt', site: 'Lista Ideal' },
+  /**
+   * Presente em Pix (Will, 05/12/2026): folha depois da lista, para transferir direto para o noivo.
+   * chave = celular do noivo (chave Pix informada por Will). nome = titular completo (Will, 05/12/2026). nome/cidade entram no código Pix (sem acento; o app do banco
+   * mostra o nome do titular cadastrado). >>> Trocou a chave, o nome ou a cidade? Rodar `node scripts/gerar-pix-qr.mjs`. <<<
+   * `ativa: false` remove a folha.
+   */
+  pix: { ativa: true, chave: '87981324530', nome: 'Jezriel De Araujo Sousa', cidade: 'Ouricuri', quem: 'Jezriel De Araujo Sousa' },
 };
 
 /** Gancho de QA: window.__JB_V2_CONFIG__ (definido antes do módulo) mescla a configuração, só no navegador de teste. */

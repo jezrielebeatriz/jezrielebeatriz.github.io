@@ -51,6 +51,23 @@ export function montarTextos({ nome = null, vagas = 1 } = {}) {
       botao: 'Ver lista de presentes',
       nota: (site) => `A lista abre no site ${site}.`,
       emBreve: 'O link da lista chega em breve.',
+      dicaPix: plural ? 'Preferem um Pix? Está na próxima página.' : 'Prefere um Pix? Está na próxima página.',
+    },
+    // ---- Presente em Pix (folha depois da lista; pedido de Will em 05/12/2026). Rascunho para revisão do casal.
+    pix: {
+      eyebrow: 'Presente em Pix',
+      titulo: ['Se preferir,', 'um Pix.'],
+      texto: plural
+        ? 'Se não quiserem escolher um item da lista, vocês podem enviar um Pix direto para o noivo, no valor de um presente ou no que o coração mandar.'
+        : 'Se não quiser escolher um item da lista, você pode enviar um Pix direto para o noivo, no valor de um presente ou no que o coração mandar.',
+      rotuloChave: 'Chave Pix (celular)',
+      quem: (nome) => `Titular: ${nome}`,
+      qrAlt: 'QR Code do Pix para o noivo, sem valor definido',
+      botaoCodigo: 'Copiar código Pix',
+      botaoChave: 'Copiar chave',
+      copiadoCodigo: 'Código copiado. No app do banco, escolha Pix Copia e Cola e cole.',
+      copiadoChave: 'Chave copiada. No app do banco, escolha Pix com chave e cole.',
+      como: (nome) => (plural ? `Vocês escolhem o valor no app do banco. Antes de confirmar, confiram se aparece ${nome}.` : `Você escolhe o valor no app do banco. Antes de confirmar, confira se aparece ${nome}.`),
     },
     // ---- Passagens bíblicas (Salmos 126, tradução ARA conforme enviada por Will em 12/11/2026).
     // Cada uma tem uma folha própria de destaque. `intro` é a ponte contextual na voz do casal (rascunho para revisão).

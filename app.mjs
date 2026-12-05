@@ -1,17 +1,19 @@
 // V2 · inicialização e estado de navegação.
 // Estado: capa (envelope) -> abrindo (carta sai do envelope) -> leitura; leitura <-> resposta (painel RSVP) e foto (modo foco).
 // Música é independente. Efeitos de papel (paper-sound.mjs) seguem o controle de som.
-import { BookController } from './book-controller.mjs?v=202612011925';
-import { MotionController } from './motion-controller.mjs?v=202612011925';
-import { AudioController } from './audio-controller.mjs?v=202612011925';
-import { RsvpController } from './rsvp-controller.mjs?v=202612011925';
-import { PaperSound } from './paper-sound.mjs?v=202612011925';
-import { Abertura, Coreografia } from './abertura.mjs?v=202612011925';
-import { FocoFotos, montarFolhas, normalizarFotos, planoUmaPorFolha, fotosProvisorias } from './fotos.mjs?v=202612011925';
-import { montarTextos } from './textos.mjs?v=202612011925';
-import { carregarConfig } from './config.mjs?v=202612011925';
-import { lerContexto } from './share.mjs?v=202612011925';
-import { montarFolhaPresentes } from './presentes.mjs?v=202612011925';
+import { BookController } from './book-controller.mjs?v=202612051802';
+import { MotionController } from './motion-controller.mjs?v=202612051802';
+import { AudioController } from './audio-controller.mjs?v=202612051802';
+import { RsvpController } from './rsvp-controller.mjs?v=202612051802';
+import { PaperSound } from './paper-sound.mjs?v=202612051802';
+import { Abertura, Coreografia } from './abertura.mjs?v=202612051802';
+import { FocoFotos, montarFolhas, normalizarFotos, planoUmaPorFolha, fotosProvisorias } from './fotos.mjs?v=202612051802';
+import { montarTextos } from './textos.mjs?v=202612051802';
+import { carregarConfig } from './config.mjs?v=202612051802';
+import { lerContexto } from './share.mjs?v=202612051802';
+import { montarFolhaPresentes } from './presentes.mjs?v=202612051802';
+import { montarFolhaPix } from './pix.mjs?v=202612051802';
+import { qrPix } from './pix-qr.mjs?v=202612051802';
 
 const $ = (id) => document.getElementById(id);
 const app = $('app');
@@ -60,8 +62,11 @@ store.querySelectorAll('.sheet--verso').forEach((s) => {
 });
 
 // Lista de presentes: folha logo depois da Celebração, com botão para o link externo (config.mjs → presentes.link).
-const folhaPresentes = montarFolhaPresentes(config.presentes, T.presentes);
+const folhaPresentes = montarFolhaPresentes(config.presentes, T.presentes, { comPix: !!config.pix && config.pix.ativa !== false });
 if (folhaPresentes) store.querySelector('.sheet--party').after(folhaPresentes);
+// Presente em Pix (05/12/2026): folha logo depois da lista (ou da Celebração, se a lista estiver desligada).
+const folhaPix = montarFolhaPix(config.pix, T.pix, qrPix);
+if (folhaPix) (folhaPresentes || store.querySelector('.sheet--party')).after(folhaPix);
 
 const sheets = [...store.querySelectorAll('.sheet')];
 const LOCAL_INDEX = sheets.findIndex((s) => s.dataset.title === 'Celebração');

@@ -40,10 +40,10 @@ function laco() {
  * Monta a folha do livro.
  * @param {{link?:string, site?:string}} cfg config.mjs → presentes
  * @param {object} t textos.mjs → presentes
- * @param {{ativa?:boolean}} [o] ativa=false remove a folha (casal decidiu não ter lista)
+ * @param {{ativa?:boolean, comPix?:boolean}} [o] ativa=false remove a folha (casal decidiu não ter lista); comPix = avisa da folha do Pix
  * @returns {HTMLElement|null}
  */
-export function montarFolhaPresentes(cfg = {}, t, { ativa = true } = {}) {
+export function montarFolhaPresentes(cfg = {}, t, { ativa = true, comPix = false } = {}) {
   if (!ativa || cfg.ativa === false) return null;
   const link = linkSeguro(cfg.link);
   const site = String(cfg.site || '').trim().slice(0, 40);
@@ -53,6 +53,7 @@ export function montarFolhaPresentes(cfg = {}, t, { ativa = true } = {}) {
       t.botao, h('span', { 'aria-hidden': 'true', text: '↗' }))
     : h('span', { class: 'btn btn--primary gifts-link is-off', role: 'link', 'aria-disabled': 'true' }, t.botao);
   const nota = link ? (site ? t.nota(site) : '') : t.emBreve;
+  const dicaPix = comPix && t.dicaPix ? h('p', { class: 'gifts__nota gifts__dica-pix line', style: '--i:5', text: t.dicaPix }) : null;
   return h('article', { class: 'sheet sheet--gifts', 'data-title': 'Presentes', 'aria-label': 'Lista de presentes' },
     h('div', { class: 'sheet__inner' },
       h('span', { class: 'gifts__orn line', style: '--i:0', 'aria-hidden': 'true' }, laco()),
@@ -61,6 +62,7 @@ export function montarFolhaPresentes(cfg = {}, t, { ativa = true } = {}) {
       h('p', { class: 'gifts__text line', style: '--i:2', text: t.texto }),
       h('p', { class: 'line', style: '--i:3' }, botao),
       nota ? h('p', { class: 'gifts__nota line', style: '--i:4', text: nota }) : null,
+      dicaPix,
     ),
   );
 }
