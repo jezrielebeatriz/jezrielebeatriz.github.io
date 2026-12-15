@@ -1,16 +1,16 @@
 // Proteção local por senha do painel dos noivos (WebCrypto, sem dependências).
 // Não é segurança de servidor: dissuade quem apenas pega o aparelho/navegador e protege o localStorage em repouso.
 // A senha nunca é guardada; só um verificador derivado (PBKDF2-SHA-256 + sal aleatório) e a lista cifrada (AES-GCM, IV novo a cada gravação).
-import { parseBackup } from './domain.mjs?v=202612080011';
+import { parseBackup } from './domain.mjs?v=202612150538';
 
 export const ITERACOES = 250_000;
 export const SENHA_MIN = 8;
-export const INATIVIDADE_MS = 15 * 60_000;
-export const OCULTA_MS = 5 * 60_000;
+export const SESSAO_MS = 30 * 24 * 3600_000;
 export const CHAVE_COFRE = 'jb-lista-noivos-v2';
 export const CHAVE_LEGADA = 'jb-lista-noivos-v1';
 export const CHAVE_META = 'jb-lista-noivos-meta';
 export const CHAVE_TENTATIVAS = 'jb-lista-noivos-tentativas';
+export const CHAVE_SESSAO = 'jb-lista-noivos-sessao';
 
 const enc = new TextEncoder(), dec = new TextDecoder();
 const b64 = (buf) => { let s = ''; for (const b of new Uint8Array(buf)) s += String.fromCharCode(b); return btoa(s); };
@@ -67,6 +67,31 @@ export async function abrirCofre(cofre, senha) {
   return { chave, linhas: await decifrar(chave, cofre) };
 }
 
+/** Reabre com a chave já derivada (aparelho lembrado), sem pedir a senha. */
+export async function reabrirCofre(cofre, chave) { return { chave, linhas: await decifrar(chave, cofre) }; }
+
+/* Aparelho lembrado (14/12/2026): a chave AES não extraível fica no IndexedDB e a validade no localStorage.
+   A senha nunca é guardada. O registro do localStorage é apagado na hora ao bloquear; sem ele a chave não é usada. */
+export const novaSessao = (cofre, agora = Date.now()) => ({ salt: cofre.salt, ate: agora + SESSAO_MS });
+export function sessaoValida(texto, cofre, agora = Date.now()) {
+  try { const s = JSON.parse(texto); return !!s && s.salt === cofre.salt && Number.isFinite(s.ate) && agora < s.ate && s.ate <= agora + SESSAO_MS; } catch { return false; }
+}
+function comBanco(modo, acao) {
+  return new Promise((ok, erro) => {
+    const abrir = indexedDB.open('jb-painel-noivos', 1);
+    abrir.onupgradeneeded = () => abrir.result.createObjectStore('chaves');
+    abrir.onerror = () => erro(abrir.error);
+    abrir.onsuccess = () => {
+      const db = abrir.result, tx = db.transaction('chaves', modo), pedido = acao(tx.objectStore('chaves'));
+      tx.oncomplete = () => { db.close(); ok(pedido.result); };
+      tx.onerror = tx.onabort = () => { db.close(); erro(tx.error); };
+    };
+  });
+}
+export const guardarChave = (chave) => comBanco('readwrite', (s) => s.put(chave, 'atual'));
+export const lerChave = () => comBanco('readonly', (s) => s.get('atual'));
+export const esquecerChave = () => comBanco('readwrite', (s) => s.delete('atual'));
+
 /** Regrava a lista com IV novo, mantendo sal e verificador. */
 export async function gravarCofre(cofre, chave, linhas) {
   const dados = await cifrar(chave, parseBackup(JSON.stringify({ version: 1, rows: linhas })));
@@ -88,30 +113,14 @@ export async function migrarLegado(textoLegado, senha, iteracoes = ITERACOES) {
 /** Atraso (ms) antes de aceitar nova tentativa após `falhas` erros seguidos: 0 até 2, depois 2s, 4s, 8s... até 5 min. Só dissuasão. */
 export function atrasoTentativas(falhas) { return falhas < 3 ? 0 : Math.min(2 ** (falhas - 2) * 1000, 300_000); }
 
-/** Backup: contador de alterações, data do último backup e adiamento do lembrete (sem dados pessoais). */
-export const metaVazia = () => ({ alteracoes: 0, ultimoBackup: null, adiadoAte: null, adiadoEm: 0 });
-const dataValida = (v) => typeof v === 'string' && !Number.isNaN(Date.parse(v)) ? v : null;
+/** Backup: contador de alterações e data do último backup (sem dados pessoais). */
+export const metaVazia = () => ({ alteracoes: 0, ultimoBackup: null });
 const inteiro = (v) => Number.isInteger(v) && v >= 0 ? v : 0;
 export function lerMeta(texto) {
-  try { const m = JSON.parse(texto); return { alteracoes: inteiro(m.alteracoes), ultimoBackup: typeof m.ultimoBackup === 'string' ? m.ultimoBackup : null, adiadoAte: dataValida(m.adiadoAte), adiadoEm: inteiro(m.adiadoEm) }; } catch { return metaVazia(); }
+  try { const m = JSON.parse(texto); return { alteracoes: inteiro(m.alteracoes), ultimoBackup: typeof m.ultimoBackup === 'string' ? m.ultimoBackup : null }; } catch { return metaVazia(); }
 }
 export const registrarAlteracao = (m) => ({ ...m, alteracoes: m.alteracoes + 1 });
-export const registrarBackup = (m, quando = new Date().toISOString()) => ({ alteracoes: 0, ultimoBackup: quando, adiadoAte: null, adiadoEm: 0 });
-
-/* Lembrete de backup em pop-up (Will, 01/12/2026: "aviso com frequência para fazer backup").
-   Aparece quando há alterações fora de qualquer backup E (nunca houve backup, ou o último tem 24 h ou mais, ou já são 10 alterações).
-   "Lembrar mais tarde" adia por 2 h, mas o aviso volta antes se surgirem mais 10 alterações. */
-export const LEMBRETE_IDADE_MS = 24 * 3600_000;
-export const LEMBRETE_ALTERACOES = 10;
-export const LEMBRETE_ADIAR_MS = 2 * 3600_000;
-export function precisaLembrete(m, agora = Date.now()) {
-  if (!m || m.alteracoes <= 0) return false;
-  const adiado = m.adiadoAte && agora < Date.parse(m.adiadoAte) && m.alteracoes < (m.adiadoEm || 0) + LEMBRETE_ALTERACOES;
-  if (adiado) return false;
-  const ultimo = m.ultimoBackup ? Date.parse(m.ultimoBackup) : NaN;
-  return Number.isNaN(ultimo) || agora - ultimo >= LEMBRETE_IDADE_MS || m.alteracoes >= LEMBRETE_ALTERACOES;
-}
-export const adiarLembrete = (m, agora = Date.now()) => ({ ...m, adiadoAte: new Date(agora + LEMBRETE_ADIAR_MS).toISOString(), adiadoEm: m.alteracoes });
+export const registrarBackup = (m, quando = new Date().toISOString()) => ({ alteracoes: 0, ultimoBackup: quando });
 
 /** Texto do estado do armazenamento persistente (navigator.storage.persist). estado: 'ativa' | 'negada' | 'indisponivel'. */
 export function textoPersistencia(estado) {

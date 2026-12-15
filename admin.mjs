@@ -1,23 +1,25 @@
-import { validateRow, inviteLinkV2, adminTotals, parseBackup, csvCell, parseNomesAcompanhantes, conferirNomesUnicos, isDemoBackup } from './domain.mjs?v=202612080011';
-import * as A from './admin-acesso.mjs?v=202612080011';
+import { validateRow, inviteLinkV2, adminTotals, parseBackup, csvCell, parseNomesAcompanhantes, conferirNomesUnicos, isDemoBackup } from './domain.mjs?v=202612150538';
+import * as A from './admin-acesso.mjs?v=202612150538';
 const $=s=>document.querySelector(s), esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // `?demo=1` abre o painel sobre a lista de demonstração (namespace jb-demo-v2:*), sem tocar a lista real.
 // Demo fica sem senha: só tem dados fictícios e nunca lê/escreve a lista real; a senha não protegeria nada de valor.
 const DEMO=new URLSearchParams(location.search).get('demo')==='1';
-const key=DEMO?'jb-demo-v2:lista':A.CHAVE_COFRE;let rows=[],candidate=null,candidateDemo=false,corrupt=false,vault=null,sessionKey=null,meta=A.metaVazia(),legacyText=null,lastActivity=Date.now(),hiddenAt=null;
+const key=DEMO?'jb-demo-v2:lista':A.CHAVE_COFRE;let rows=[],candidate=null,candidateDemo=false,corrupt=false,vault=null,sessionKey=null,meta=A.metaVazia(),legacyText=null;
 let filtro='todos',abertoId=null;
 if(DEMO){$('#demo-banner').hidden=false;document.title='DEMONSTRAÇÃO · '+document.title;}
 const store={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>localStorage.setItem(k,v),del:k=>{try{localStorage.removeItem(k)}catch{}}};
-function setCorrupt(msg){corrupt=true;$('#storage-error').hidden=false;$('#storage-error').textContent=msg;$('#add-form button[type=submit]').disabled=true;$('#backup').disabled=true;$('#csv').disabled=true;}
+function setCorrupt(msg){corrupt=true;$('#storage-error').hidden=false;$('#storage-error').textContent=msg;$('#add-form button[type=submit]').disabled=true;$('#backup').disabled=true;$('#backup-icone').disabled=true;$('#csv').disabled=true;}
 function saveMeta(){try{store.set(A.CHAVE_META,JSON.stringify(meta));}catch{}}
 async function persist(next){const checked=parseBackup(JSON.stringify({version:1,rows:next}));
   if(DEMO)localStorage.setItem(key,JSON.stringify({version:1,demo:true,rows:checked}));
   else{if(!sessionKey)throw Error('Painel bloqueado. Desbloqueie com a senha.');const novo=await A.gravarCofre(vault,sessionKey,checked);localStorage.setItem(key,JSON.stringify(novo));vault=novo;meta=A.registrarAlteracao(meta);saveMeta();}
-  rows=checked;updateBackupUi();verificarLembrete();}
+  rows=checked;updateBackupUi();}
 function fmtData(iso){try{return new Date(iso).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}catch{return iso}}
 const plural=n=>n+' '+(n===1?'alteração':'alterações');
-function updateBackupUi(){if(DEMO){$('#backup-banner').hidden=true;$('#backup-status').textContent='';$('#persist-status').textContent='';return;}
-  const n=meta.alteracoes;$('#backup-banner').hidden=n===0;$('#backup-banner-texto').textContent=n?plural(n)+' sem backup.':'';
+// Ícone fixo no topo (14/12/2026): sinaliza alterações fora do backup sem interromper quem está cadastrando.
+function updateBackupUi(){const icone=$('#backup-icone');icone.hidden=DEMO;if(DEMO){$('#backup-status').textContent='';$('#persist-status').textContent='';return;}
+  const n=meta.alteracoes,rotulo=n?'Fazer backup: '+plural(n)+' sem backup':'Fazer backup: tudo em dia';
+  icone.classList.toggle('is-pendente',n>0);icone.setAttribute('aria-label',rotulo);icone.title=rotulo;$('#backup-conta').hidden=n===0;$('#backup-conta').textContent=n>99?'99+':n||'';
   $('#backup-status').textContent=meta.ultimoBackup?'Último backup exportado neste navegador: '+fmtData(meta.ultimoBackup)+' · '+plural(n)+' desde então.':'Nenhum backup exportado ainda neste navegador · '+plural(n)+'.';}
 // V1 retirada da publicação (26/11/2026). No pacote publicado a V2 fica na raiz: preparar-publicacao.mjs troca 'v2/index.html' por './'.
 const baseV2=new URL('./',location.href).href;
@@ -30,15 +32,6 @@ function mensagemEnvio(row){const primeiro=/^fam[ií]lia\s/i.test(row.name)?row.
 let persistEstado='indisponivel';
 async function pedirPersistencia(){if(DEMO)return;try{const s=navigator.storage;if(!s||typeof s.persist!=='function'){persistEstado='indisponivel';}else{persistEstado=(await s.persisted?.())||(await s.persist())?'ativa':'negada';}}catch{persistEstado='indisponivel';}$('#persist-status').textContent=A.textoPersistencia(persistEstado);}
 
-/* ---------- lembrete de backup em pop-up (01/12/2026) ---------- */
-function verificarLembrete(){if(DEMO||!sessionKey||corrupt||sheetAberta||!$('#lembrete').hidden)return;if(!A.precisaLembrete(meta))return;
-  $('#lembrete-texto').textContent=plural(meta.alteracoes)+' ainda não '+(meta.alteracoes===1?'está':'estão')+' em nenhum backup. '+(meta.ultimoBackup?'Último backup: '+fmtData(meta.ultimoBackup)+'.':'Nenhum backup foi feito neste navegador.');
-  $('#lembrete').hidden=false;$('#lembrete-fazer').focus({preventScroll:true});}
-function fecharLembrete(){$('#lembrete').hidden=true;}
-$('#lembrete-fazer').addEventListener('click',()=>{fecharLembrete();exportar();toast('Backup baixado. Escolha onde guardar uma cópia, se o aparelho oferecer.');});
-$('#lembrete-depois').addEventListener('click',()=>{meta=A.adiarLembrete(meta);saveMeta();fecharLembrete();toast('Vamos lembrar de novo mais tarde.');});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#lembrete').hidden)$('#lembrete-depois').click();});
-
 /* ---------- toast ---------- */
 let toastTimer=null;
 function toast(text){const el=$('#action-feedback');el.textContent=text;el.classList.add('is-on');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('is-on'),4200);}
@@ -50,8 +43,7 @@ function abrirSheet(id,origem){if(sheetAberta&&sheetAberta!==id)fecharSheet({sem
   const foco=$(id).querySelector('[data-autofocus]')||$(id).querySelector('[data-close]');foco?.focus({preventScroll:true});}
 function fecharSheet({semHistorico=false,semFoco=false}={}){if(!sheetAberta)return;$(sheetAberta).hidden=true;$('#sheet-bg').hidden=true;document.body.style.overflow='';if(sheetAberta==='#sheet-convite')abertoId=null;sheetAberta=null;
   if(sheetComHistorico&&!semHistorico){sheetComHistorico=false;try{history.back();}catch{}}
-  if(!semFoco&&sheetOrigem?.isConnected)sheetOrigem.focus({preventScroll:true});
-  setTimeout(verificarLembrete,0);}
+  if(!semFoco&&sheetOrigem?.isConnected)sheetOrigem.focus({preventScroll:true});}
 window.addEventListener('popstate',()=>{sheetComHistorico=false;if(sheetAberta)fecharSheet({semHistorico:true});});
 $('#sheet-bg').addEventListener('click',()=>fecharSheet());
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheetAberta)fecharSheet();});
@@ -141,23 +133,27 @@ function exportar(){if(corrupt||(!DEMO&&!sessionKey)){$('#backup-feedback').text
   if(arquivo){navigator.share({files:[arquivo],title:'Backup da lista de convites',text:'Backup da lista de convites (não cifrado). Guarde só em local privado: Drive pessoal ou conversa só sua.'})
     .then(()=>{$('#backup-feedback').textContent='Backup baixado e compartilhado. Ele não é cifrado: deixe só em local privado.';})
     .catch(e=>{if(e?.name!=='AbortError')$('#backup-feedback').textContent='Backup baixado. O compartilhamento não abriu neste aparelho; envie o arquivo baixado manualmente se quiser uma cópia.';});}}
-$('#backup').addEventListener('click',exportar);$('#backup-banner-btn').addEventListener('click',()=>{exportar();toast('Backup baixado. Escolha onde guardar uma cópia, se o aparelho oferecer.');});
+$('#backup').addEventListener('click',exportar);$('#backup-icone').addEventListener('click',()=>{exportar();toast('Backup baixado. Escolha onde guardar uma cópia, se o aparelho oferecer.');});
 $('#csv').addEventListener('click',()=>{download('﻿'+[['Código','Titular','Vagas totais','Status','Pessoas confirmadas','Link enviado','Acompanhantes (nomes)'],...rows.map(r=>[r.id,r.name,r.capacity,r.status,r.confirmed,r.enviado?'sim':'não',(r.acompanhantes||[]).join(' | ')])].map(row=>row.map(csvCell).join(';')).join('\r\n'),'lista-convidados.csv','text/csv;charset=utf-8');});
 $('#import').addEventListener('change',async event=>{candidate=null;$('#import-preview').hidden=true;const file=event.target.files[0];try{if(!file)return;if(file.size>2_000_000)throw Error('Backup muito grande.');const text=await file.text();candidate=parseBackup(text);candidateDemo=isDemoBackup(text);$('#demo-import-box').hidden=candidateDemo===DEMO;$('#demo-import-ok').checked=false;const total=adminTotals(candidate);$('#import-description').textContent=`O backup contém ${candidate.length} convites, ${total.capacity} vagas e ${total.confirmed} pessoas confirmadas. A restauração substituirá a lista atual de ${rows.length} convites. Exporte a lista atual antes de prosseguir.${candidateDemo&&!DEMO?' ATENÇÃO: este backup é de DEMONSTRAÇÃO (dados fictícios).':''}${!candidateDemo&&DEMO?' ATENÇÃO: este backup é da lista REAL e você está no painel de demonstração.':''}`;$('#import-preview').hidden=false;}catch(error){$('#backup-feedback').textContent=error.message;}event.target.value='';});
-$('#confirm-import').addEventListener('click',async()=>{if(!candidate)return;if(candidateDemo!==DEMO&&!$('#demo-import-ok').checked){$('#backup-feedback').textContent=candidateDemo?'Este backup é de demonstração. Marque a confirmação explícita para colocá-lo na lista real.':'Este backup é da lista real. Marque a confirmação explícita para colocá-lo na demonstração.';return;}try{await persist(candidate);if(!DEMO){meta={...meta,alteracoes:0};saveMeta();updateBackupUi();}candidate=null;corrupt=false;$('#storage-error').hidden=true;$('#add-form button[type=submit]').disabled=false;$('#backup').disabled=false;$('#csv').disabled=false;$('#import-preview').hidden=true;draw();$('#backup-feedback').textContent='Backup restaurado neste navegador.';}catch(error){$('#backup-feedback').textContent=`Não foi possível restaurar: ${error.message}`;}});
+$('#confirm-import').addEventListener('click',async()=>{if(!candidate)return;if(candidateDemo!==DEMO&&!$('#demo-import-ok').checked){$('#backup-feedback').textContent=candidateDemo?'Este backup é de demonstração. Marque a confirmação explícita para colocá-lo na lista real.':'Este backup é da lista real. Marque a confirmação explícita para colocá-lo na demonstração.';return;}try{await persist(candidate);if(!DEMO){meta={...meta,alteracoes:0};saveMeta();updateBackupUi();}candidate=null;corrupt=false;$('#storage-error').hidden=true;$('#add-form button[type=submit]').disabled=false;$('#backup').disabled=false;$('#backup-icone').disabled=false;$('#csv').disabled=false;$('#import-preview').hidden=true;draw();$('#backup-feedback').textContent='Backup restaurado neste navegador.';}catch(error){$('#backup-feedback').textContent=`Não foi possível restaurar: ${error.message}`;}});
 $('#cancel-import').addEventListener('click',()=>{candidate=null;$('#import-preview').hidden=true;});
 
 // ---- Proteção local por senha ----
 const show=(id,on)=>{$(id).hidden=!on;};
-function showPanel(){show('#gate',false);show('#intro',false);show('#painel',true);$('#prot-bar').hidden=DEMO;$('#bloquear').hidden=DEMO;draw();updateBackupUi();pedirPersistencia();verificarLembrete();}
+function showPanel(){show('#gate',false);show('#intro',false);show('#painel',true);$('#prot-bar').hidden=DEMO;$('#bloquear').hidden=DEMO;draw();updateBackupUi();pedirPersistencia();}
 function showGate(which){fecharSheet({semFoco:true});show('#painel',false);show('#intro',true);show('#gate',true);show('#form-criar',which==='criar');show('#form-entrar',which==='entrar');}
-function lock(msg){fecharLembrete();sessionKey=null;rows=[];candidate=null;$('#list').innerHTML='';$('#stats').innerHTML='';$('#list-info').textContent='';$('#add-form').reset();$('#search').value='';filtro='todos';abertoId=null;$('#convite-body').innerHTML='';['#action-feedback','#add-feedback','#backup-feedback'].forEach(id=>$(id).textContent='');$('#import-preview').hidden=true;show('#form-troca',false);$('#form-troca').reset();
+// Aparelho lembrado: atualizar ou reabrir a página não pede a senha de novo. Vale 30 dias, renovados a cada abertura; o cadeado encerra na hora.
+async function lembrarAparelho(){const chave=sessionKey,cofre=vault;try{await A.guardarChave(chave);if(sessionKey===chave)store.set(A.CHAVE_SESSAO,JSON.stringify(A.novaSessao(cofre)));else if(!sessionKey)await A.esquecerChave();}catch{/* sem IndexedDB (ex.: modo privado): volta a pedir a senha */}}
+function esquecerAparelho(){store.del(A.CHAVE_SESSAO);try{A.esquecerChave().catch(()=>{});}catch{}}
+async function retomarSessao(){if(!A.sessaoValida(store.get(A.CHAVE_SESSAO),vault))return false;try{const chave=await A.lerChave();if(!chave)return false;const r=await A.reabrirCofre(vault,chave);sessionKey=r.chave;rows=r.linhas;return true;}catch{return false;}}
+function lock(msg){esquecerAparelho();sessionKey=null;rows=[];candidate=null;$('#list').innerHTML='';$('#stats').innerHTML='';$('#list-info').textContent='';$('#add-form').reset();$('#search').value='';filtro='todos';abertoId=null;$('#convite-body').innerHTML='';['#action-feedback','#add-feedback','#backup-feedback'].forEach(id=>$(id).textContent='');$('#import-preview').hidden=true;show('#form-troca',false);$('#form-troca').reset();
   showGate('entrar');$('#senha-entrar').value='';$('#entrar-feedback').textContent=msg||'';$('#senha-entrar').focus();}
 function readTries(){try{return JSON.parse(store.get(A.CHAVE_TENTATIVAS))||{n:0,ate:0}}catch{return{n:0,ate:0}}}
-function boot(){
+async function boot(){
   const raw=store.get(A.CHAVE_COFRE);
   if(raw){try{vault=A.lerCofre(raw);}catch(error){setCorrupt(error.message+' Nada foi sobrescrito. Use "Esqueci a senha" para recomeçar e restaure um backup.');showGate('entrar');$('#form-entrar button').disabled=true;$('#esqueci').open=true;return;}
-    meta=A.lerMeta(store.get(A.CHAVE_META));showGate('entrar');return;}
+    meta=A.lerMeta(store.get(A.CHAVE_META));if(await retomarSessao()){showPanel();lembrarAparelho();}else showGate('entrar');return;}
   legacyText=store.get(A.CHAVE_LEGADA);
   if(legacyText){try{parseBackup(legacyText);show('#migracao-box',true);}catch{setCorrupt('A lista antiga deste navegador não pôde ser lida. Ela não foi alterada nem apagada. Restaure um backup válido.');legacyText=null;}}
   meta=A.lerMeta(store.get(A.CHAVE_META));
@@ -170,21 +166,17 @@ $('#form-criar').addEventListener('submit',async event=>{event.preventDefault();
   const conferido=await A.abrirCofre(r.cofre,senha);if(JSON.stringify(conferido.linhas)!==JSON.stringify(r.linhas))throw Error('A conferência da migração falhou.');
   localStorage.setItem(A.CHAVE_COFRE,JSON.stringify(r.cofre));
   if(legacyText){store.del(A.CHAVE_LEGADA);legacyText=null;show('#migracao-box',false);}
-  vault=r.cofre;sessionKey=conferido.chave;rows=conferido.linhas;$('#form-criar').reset();fb.textContent='';lastActivity=Date.now();showPanel();toast('Senha criada. Faça um backup agora para ter como recuperar a lista.');
+  vault=r.cofre;sessionKey=conferido.chave;rows=conferido.linhas;$('#form-criar').reset();fb.textContent='';showPanel();lembrarAparelho();toast('Senha criada. Este aparelho fica lembrado por 30 dias.');
 }catch(error){fb.textContent=error.message;}});
 $('#form-entrar').addEventListener('submit',async event=>{event.preventDefault();const fb=$('#entrar-feedback');const t=readTries();const agora=Date.now();
   if(t.ate>agora){fb.textContent='Aguarde '+Math.ceil((t.ate-agora)/1000)+' s antes de tentar de novo.';return;}
-  try{fb.textContent='Verificando…';const r=await A.abrirCofre(vault,$('#senha-entrar').value);store.del(A.CHAVE_TENTATIVAS);sessionKey=r.chave;rows=r.linhas;$('#senha-entrar').value='';fb.textContent='';lastActivity=Date.now();showPanel();}
+  try{fb.textContent='Verificando…';const r=await A.abrirCofre(vault,$('#senha-entrar').value);store.del(A.CHAVE_TENTATIVAS);sessionKey=r.chave;rows=r.linhas;$('#senha-entrar').value='';fb.textContent='';showPanel();lembrarAparelho();}
   catch(error){const n=t.n+1;const espera=A.atrasoTentativas(n);try{store.set(A.CHAVE_TENTATIVAS,JSON.stringify({n,ate:Date.now()+espera}));}catch{}fb.textContent=error.message+(espera?' Aguarde '+Math.ceil(espera/1000)+' s para tentar de novo.':'');$('#senha-entrar').value='';}});
 $('#bloquear').addEventListener('click',()=>lock('Painel bloqueado.'));
 $('#abrir-troca').addEventListener('click',()=>{show('#form-troca',true);$('#troca-atual').focus();});
 $('#troca-cancelar').addEventListener('click',()=>{show('#form-troca',false);$('#form-troca').reset();$('#troca-feedback').textContent='';});
-$('#form-troca').addEventListener('submit',async event=>{event.preventDefault();const fb=$('#troca-feedback');try{fb.textContent='Trocando…';const r=await A.trocarSenha(vault,$('#troca-atual').value,$('#troca-nova').value,$('#troca-conf').value);localStorage.setItem(A.CHAVE_COFRE,JSON.stringify(r.cofre));vault=r.cofre;sessionKey=r.chave;$('#form-troca').reset();show('#form-troca',false);fb.textContent='';fecharSheet();toast('Senha trocada. Use a nova senha no próximo acesso.');}catch(error){fb.textContent=error.message;}});
+$('#form-troca').addEventListener('submit',async event=>{event.preventDefault();const fb=$('#troca-feedback');try{fb.textContent='Trocando…';const r=await A.trocarSenha(vault,$('#troca-atual').value,$('#troca-nova').value,$('#troca-conf').value);localStorage.setItem(A.CHAVE_COFRE,JSON.stringify(r.cofre));vault=r.cofre;sessionKey=r.chave;lembrarAparelho();$('#form-troca').reset();show('#form-troca',false);fb.textContent='';fecharSheet();toast('Senha trocada. Use a nova senha no próximo acesso.');}catch(error){fb.textContent=error.message;}});
 $('#apagar-painel').addEventListener('click',()=>{const fb=$('#apagar-feedback');if($('#apagar-confirma').value.trim()!=='APAGAR'){fb.textContent='Digite APAGAR para confirmar.';return;}
-  [A.CHAVE_COFRE,A.CHAVE_META,A.CHAVE_TENTATIVAS].forEach(store.del);vault=null;sessionKey=null;rows=[];meta=A.metaVazia();corrupt=false;$('#storage-error').hidden=true;$('#add-form button[type=submit]').disabled=false;$('#backup').disabled=false;$('#csv').disabled=false;$('#apagar-confirma').value='';fb.textContent='';$('#esqueci').open=false;$('#form-entrar button').disabled=false;
+  [A.CHAVE_COFRE,A.CHAVE_META,A.CHAVE_TENTATIVAS].forEach(store.del);esquecerAparelho();vault=null;sessionKey=null;rows=[];meta=A.metaVazia();corrupt=false;$('#storage-error').hidden=true;$('#add-form button[type=submit]').disabled=false;$('#backup').disabled=false;$('#backup-icone').disabled=false;$('#csv').disabled=false;$('#apagar-confirma').value='';fb.textContent='';$('#esqueci').open=false;$('#form-entrar button').disabled=false;
   boot();$('#criar-feedback').textContent='Dados do painel apagados. Crie uma senha nova e depois use "Restaurar backup JSON" para recuperar a lista.';});
-// Bloqueio automático: inatividade e aba oculta por tempo prolongado.
-['pointerdown','keydown','input','touchstart','scroll'].forEach(ev=>document.addEventListener(ev,()=>{lastActivity=Date.now();},{passive:true,capture:true}));
-document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now();else{if(sessionKey&&hiddenAt&&Date.now()-hiddenAt>A.OCULTA_MS)lock('Bloqueado: a aba ficou oculta por vários minutos.');hiddenAt=null;lastActivity=Date.now();}});
-setInterval(()=>{if(!sessionKey)return;const agora=Date.now();if(agora-lastActivity>A.INATIVIDADE_MS)lock('Bloqueado por inatividade.');else if(document.hidden&&hiddenAt&&agora-hiddenAt>A.OCULTA_MS)lock('Bloqueado: a aba ficou oculta por vários minutos.');},5000);
 if(DEMO){try{const text=localStorage.getItem(key);if(text)rows=parseBackup(text);}catch{setCorrupt('Não foi possível ler a lista de demonstração deste navegador. Seus dados não foram sobrescritos. Restaure um backup válido antes de continuar.');}showPanel();}else boot();
