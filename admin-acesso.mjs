@@ -1,5 +1,5 @@
 // Cofre cifrado da versão com senha (WebCrypto). Desde 17/12/2026 o painel não pede senha: estas funções existem só para liberar uma lista que já estava cifrada.
-import { parseBackup } from './domain.mjs?v=202612172014';
+import { parseBackup } from './domain.mjs?v=202612172055';
 
 export const ITERACOES = 250_000;
 export const SESSAO_MS = 30 * 24 * 3600_000;
