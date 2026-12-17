@@ -1,10 +1,10 @@
-import { validateRow, inviteLinkV2, adminTotals, parseBackup, csvCell, parseNomesAcompanhantes, conferirNomesUnicos, isDemoBackup } from './domain.mjs?v=202612150538';
-import * as A from './admin-acesso.mjs?v=202612150538';
+import { validateRow, inviteLinkV2, adminTotals, parseBackup, csvCell, parseNomesAcompanhantes, conferirNomesUnicos, isDemoBackup } from './domain.mjs?v=202612171948';
+import * as A from './admin-acesso.mjs?v=202612171948';
 const $=s=>document.querySelector(s), esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // `?demo=1` abre o painel sobre a lista de demonstração (namespace jb-demo-v2:*), sem tocar a lista real.
-// Demo fica sem senha: só tem dados fictícios e nunca lê/escreve a lista real; a senha não protegeria nada de valor.
+// Sem senha (Will, 17/12/2026): a lista real fica em texto no localStorage deste navegador. Cofre cifrado antigo é liberado uma vez (ver boot).
 const DEMO=new URLSearchParams(location.search).get('demo')==='1';
-const key=DEMO?'jb-demo-v2:lista':A.CHAVE_COFRE;let rows=[],candidate=null,candidateDemo=false,corrupt=false,vault=null,sessionKey=null,meta=A.metaVazia(),legacyText=null;
+const key=DEMO?'jb-demo-v2:lista':A.CHAVE_LISTA;let rows=[],candidate=null,candidateDemo=false,corrupt=false,vault=null,meta=A.metaVazia();
 let filtro='todos',abertoId=null;
 if(DEMO){$('#demo-banner').hidden=false;document.title='DEMONSTRAÇÃO · '+document.title;}
 const store={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>localStorage.setItem(k,v),del:k=>{try{localStorage.removeItem(k)}catch{}}};
@@ -12,7 +12,7 @@ function setCorrupt(msg){corrupt=true;$('#storage-error').hidden=false;$('#stora
 function saveMeta(){try{store.set(A.CHAVE_META,JSON.stringify(meta));}catch{}}
 async function persist(next){const checked=parseBackup(JSON.stringify({version:1,rows:next}));
   if(DEMO)localStorage.setItem(key,JSON.stringify({version:1,demo:true,rows:checked}));
-  else{if(!sessionKey)throw Error('Painel bloqueado. Desbloqueie com a senha.');const novo=await A.gravarCofre(vault,sessionKey,checked);localStorage.setItem(key,JSON.stringify(novo));vault=novo;meta=A.registrarAlteracao(meta);saveMeta();}
+  else{localStorage.setItem(key,JSON.stringify({version:1,rows:checked}));meta=A.registrarAlteracao(meta);saveMeta();}
   rows=checked;updateBackupUi();}
 function fmtData(iso){try{return new Date(iso).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}catch{return iso}}
 const plural=n=>n+' '+(n===1?'alteração':'alterações');
@@ -124,7 +124,7 @@ $('#add-form').addEventListener('submit',async event=>{event.preventDefault();if
 /* ---------- menu: backup, CSV, restauração ---------- */
 $('#abrir-menu').addEventListener('click',e=>{updateBackupUi();abrirSheet('#sheet-menu',e.currentTarget);});
 function download(content,name,type){const url=URL.createObjectURL(new Blob([content],{type}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);}
-function exportar(){if(corrupt||(!DEMO&&!sessionKey)){$('#backup-feedback').textContent='A lista não foi carregada. Preserve o armazenamento original e restaure um backup válido.';return;}
+function exportar(){if(corrupt){$('#backup-feedback').textContent='A lista não foi carregada. Preserve o armazenamento original e restaure um backup válido.';return;}
   const conteudo=A.montarBackup(rows,{demo:DEMO}),nome=(DEMO?'DEMO-':'')+'convites-backup-'+new Date().toISOString().slice(0,10)+'.json';
   download(conteudo,nome,'application/json');if(!DEMO){meta=A.registrarBackup(meta);saveMeta();}updateBackupUi();
   $('#backup-feedback').textContent='Backup preparado e download iniciado. Confira se o arquivo foi salvo e guarde-o em local privado: ele não é cifrado.';
@@ -139,44 +139,31 @@ $('#import').addEventListener('change',async event=>{candidate=null;$('#import-p
 $('#confirm-import').addEventListener('click',async()=>{if(!candidate)return;if(candidateDemo!==DEMO&&!$('#demo-import-ok').checked){$('#backup-feedback').textContent=candidateDemo?'Este backup é de demonstração. Marque a confirmação explícita para colocá-lo na lista real.':'Este backup é da lista real. Marque a confirmação explícita para colocá-lo na demonstração.';return;}try{await persist(candidate);if(!DEMO){meta={...meta,alteracoes:0};saveMeta();updateBackupUi();}candidate=null;corrupt=false;$('#storage-error').hidden=true;$('#add-form button[type=submit]').disabled=false;$('#backup').disabled=false;$('#backup-icone').disabled=false;$('#csv').disabled=false;$('#import-preview').hidden=true;draw();$('#backup-feedback').textContent='Backup restaurado neste navegador.';}catch(error){$('#backup-feedback').textContent=`Não foi possível restaurar: ${error.message}`;}});
 $('#cancel-import').addEventListener('click',()=>{candidate=null;$('#import-preview').hidden=true;});
 
-// ---- Proteção local por senha ----
+// ---- Acesso (sem senha desde 17/12/2026) ----
 const show=(id,on)=>{$(id).hidden=!on;};
-function showPanel(){show('#gate',false);show('#intro',false);show('#painel',true);$('#prot-bar').hidden=DEMO;$('#bloquear').hidden=DEMO;draw();updateBackupUi();pedirPersistencia();}
-function showGate(which){fecharSheet({semFoco:true});show('#painel',false);show('#intro',true);show('#gate',true);show('#form-criar',which==='criar');show('#form-entrar',which==='entrar');}
-// Aparelho lembrado: atualizar ou reabrir a página não pede a senha de novo. Vale 30 dias, renovados a cada abertura; o cadeado encerra na hora.
-async function lembrarAparelho(){const chave=sessionKey,cofre=vault;try{await A.guardarChave(chave);if(sessionKey===chave)store.set(A.CHAVE_SESSAO,JSON.stringify(A.novaSessao(cofre)));else if(!sessionKey)await A.esquecerChave();}catch{/* sem IndexedDB (ex.: modo privado): volta a pedir a senha */}}
+function showPanel(){show('#gate',false);show('#intro',false);show('#painel',true);draw();updateBackupUi();pedirPersistencia();}
+function showGate(){fecharSheet({semFoco:true});show('#painel',false);show('#intro',true);show('#gate',true);show('#form-entrar',true);}
 function esquecerAparelho(){store.del(A.CHAVE_SESSAO);try{A.esquecerChave().catch(()=>{});}catch{}}
-async function retomarSessao(){if(!A.sessaoValida(store.get(A.CHAVE_SESSAO),vault))return false;try{const chave=await A.lerChave();if(!chave)return false;const r=await A.reabrirCofre(vault,chave);sessionKey=r.chave;rows=r.linhas;return true;}catch{return false;}}
-function lock(msg){esquecerAparelho();sessionKey=null;rows=[];candidate=null;$('#list').innerHTML='';$('#stats').innerHTML='';$('#list-info').textContent='';$('#add-form').reset();$('#search').value='';filtro='todos';abertoId=null;$('#convite-body').innerHTML='';['#action-feedback','#add-feedback','#backup-feedback'].forEach(id=>$(id).textContent='');$('#import-preview').hidden=true;show('#form-troca',false);$('#form-troca').reset();
-  showGate('entrar');$('#senha-entrar').value='';$('#entrar-feedback').textContent=msg||'';$('#senha-entrar').focus();}
+async function retomarSessao(){if(!A.sessaoValida(store.get(A.CHAVE_SESSAO),vault))return false;try{const chave=await A.lerChave();if(!chave)return false;const r=await A.reabrirCofre(vault,chave);rows=r.linhas;return true;}catch{return false;}}
 function readTries(){try{return JSON.parse(store.get(A.CHAVE_TENTATIVAS))||{n:0,ate:0}}catch{return{n:0,ate:0}}}
+// Cofre cifrado da versão com senha: grava a lista em texto, confere a releitura e só então apaga o cofre. Qualquer falha preserva o cofre.
+function liberarLista(){const texto=JSON.stringify({version:1,rows});if(JSON.stringify(parseBackup(texto))!==JSON.stringify(rows))throw Error('A conferência da lista falhou.');
+  localStorage.setItem(A.CHAVE_LISTA,texto);[A.CHAVE_COFRE,A.CHAVE_TENTATIVAS].forEach(store.del);esquecerAparelho();vault=null;showPanel();toast('A senha foi retirada. A lista agora abre direto neste aparelho.');}
 async function boot(){
-  const raw=store.get(A.CHAVE_COFRE);
-  if(raw){try{vault=A.lerCofre(raw);}catch(error){setCorrupt(error.message+' Nada foi sobrescrito. Use "Esqueci a senha" para recomeçar e restaure um backup.');showGate('entrar');$('#form-entrar button').disabled=true;$('#esqueci').open=true;return;}
-    meta=A.lerMeta(store.get(A.CHAVE_META));if(await retomarSessao()){showPanel();lembrarAparelho();}else showGate('entrar');return;}
-  legacyText=store.get(A.CHAVE_LEGADA);
-  if(legacyText){try{parseBackup(legacyText);show('#migracao-box',true);}catch{setCorrupt('A lista antiga deste navegador não pôde ser lida. Ela não foi alterada nem apagada. Restaure um backup válido.');legacyText=null;}}
   meta=A.lerMeta(store.get(A.CHAVE_META));
-  if(corrupt){showGate('entrar');$('#form-entrar button').disabled=true;return;}
-  showGate('criar');
+  const cofre=store.get(A.CHAVE_COFRE);
+  if(cofre){try{vault=A.lerCofre(cofre);}catch(error){setCorrupt(error.message+' Nada foi sobrescrito. Use "Esqueci a senha" para recomeçar e restaure um backup.');showGate();$('#form-entrar button').disabled=true;$('#esqueci').open=true;return;}
+    if(await retomarSessao()){try{liberarLista();return;}catch(error){setCorrupt(error.message+' O cofre antigo foi mantido.');}}
+    showGate();$('#senha-entrar').focus();return;}
+  const raw=store.get(A.CHAVE_LISTA);
+  if(raw){try{rows=parseBackup(raw);}catch{rows=[];setCorrupt('A lista deste navegador não pôde ser lida. Ela não foi alterada nem apagada. Restaure um backup válido.');}}
+  showPanel();
 }
-$('#migracao-backup').addEventListener('click',()=>{try{const old=parseBackup(legacyText);download(A.montarBackup(old),'convites-backup-antes-da-senha-'+new Date().toISOString().slice(0,10)+'.json','application/json');$('#criar-feedback').textContent='Backup baixado. Guarde-o em local privado e confira o arquivo antes de criar a senha.';}catch(error){$('#criar-feedback').textContent=error.message;}});
-$('#form-criar').addEventListener('submit',async event=>{event.preventDefault();const fb=$('#criar-feedback');try{A.validarSenhaNova($('#senha-nova').value,$('#senha-conf').value);fb.textContent='Criando proteção…';
-  const senha=$('#senha-nova').value;const r=legacyText?await A.migrarLegado(legacyText,senha):{...(await A.criarCofre(senha,[])),linhas:[]};
-  const conferido=await A.abrirCofre(r.cofre,senha);if(JSON.stringify(conferido.linhas)!==JSON.stringify(r.linhas))throw Error('A conferência da migração falhou.');
-  localStorage.setItem(A.CHAVE_COFRE,JSON.stringify(r.cofre));
-  if(legacyText){store.del(A.CHAVE_LEGADA);legacyText=null;show('#migracao-box',false);}
-  vault=r.cofre;sessionKey=conferido.chave;rows=conferido.linhas;$('#form-criar').reset();fb.textContent='';showPanel();lembrarAparelho();toast('Senha criada. Este aparelho fica lembrado por 30 dias.');
-}catch(error){fb.textContent=error.message;}});
 $('#form-entrar').addEventListener('submit',async event=>{event.preventDefault();const fb=$('#entrar-feedback');const t=readTries();const agora=Date.now();
   if(t.ate>agora){fb.textContent='Aguarde '+Math.ceil((t.ate-agora)/1000)+' s antes de tentar de novo.';return;}
-  try{fb.textContent='Verificando…';const r=await A.abrirCofre(vault,$('#senha-entrar').value);store.del(A.CHAVE_TENTATIVAS);sessionKey=r.chave;rows=r.linhas;$('#senha-entrar').value='';fb.textContent='';showPanel();lembrarAparelho();}
+  try{fb.textContent='Verificando…';const r=await A.abrirCofre(vault,$('#senha-entrar').value);rows=r.linhas;$('#senha-entrar').value='';fb.textContent='';liberarLista();}
   catch(error){const n=t.n+1;const espera=A.atrasoTentativas(n);try{store.set(A.CHAVE_TENTATIVAS,JSON.stringify({n,ate:Date.now()+espera}));}catch{}fb.textContent=error.message+(espera?' Aguarde '+Math.ceil(espera/1000)+' s para tentar de novo.':'');$('#senha-entrar').value='';}});
-$('#bloquear').addEventListener('click',()=>lock('Painel bloqueado.'));
-$('#abrir-troca').addEventListener('click',()=>{show('#form-troca',true);$('#troca-atual').focus();});
-$('#troca-cancelar').addEventListener('click',()=>{show('#form-troca',false);$('#form-troca').reset();$('#troca-feedback').textContent='';});
-$('#form-troca').addEventListener('submit',async event=>{event.preventDefault();const fb=$('#troca-feedback');try{fb.textContent='Trocando…';const r=await A.trocarSenha(vault,$('#troca-atual').value,$('#troca-nova').value,$('#troca-conf').value);localStorage.setItem(A.CHAVE_COFRE,JSON.stringify(r.cofre));vault=r.cofre;sessionKey=r.chave;lembrarAparelho();$('#form-troca').reset();show('#form-troca',false);fb.textContent='';fecharSheet();toast('Senha trocada. Use a nova senha no próximo acesso.');}catch(error){fb.textContent=error.message;}});
 $('#apagar-painel').addEventListener('click',()=>{const fb=$('#apagar-feedback');if($('#apagar-confirma').value.trim()!=='APAGAR'){fb.textContent='Digite APAGAR para confirmar.';return;}
-  [A.CHAVE_COFRE,A.CHAVE_META,A.CHAVE_TENTATIVAS].forEach(store.del);esquecerAparelho();vault=null;sessionKey=null;rows=[];meta=A.metaVazia();corrupt=false;$('#storage-error').hidden=true;$('#add-form button[type=submit]').disabled=false;$('#backup').disabled=false;$('#backup-icone').disabled=false;$('#csv').disabled=false;$('#apagar-confirma').value='';fb.textContent='';$('#esqueci').open=false;$('#form-entrar button').disabled=false;
-  boot();$('#criar-feedback').textContent='Dados do painel apagados. Crie uma senha nova e depois use "Restaurar backup JSON" para recuperar a lista.';});
+  [A.CHAVE_COFRE,A.CHAVE_LISTA,A.CHAVE_META,A.CHAVE_TENTATIVAS].forEach(store.del);esquecerAparelho();vault=null;rows=[];meta=A.metaVazia();corrupt=false;$('#storage-error').hidden=true;$('#add-form button[type=submit]').disabled=false;$('#backup').disabled=false;$('#backup-icone').disabled=false;$('#csv').disabled=false;$('#apagar-confirma').value='';fb.textContent='';$('#esqueci').open=false;$('#form-entrar button').disabled=false;
+  boot();toast('Dados do painel apagados. Use "Restaurar backup JSON" no menu para recuperar a lista.');});
 if(DEMO){try{const text=localStorage.getItem(key);if(text)rows=parseBackup(text);}catch{setCorrupt('Não foi possível ler a lista de demonstração deste navegador. Seus dados não foram sobrescritos. Restaure um backup válido antes de continuar.');}showPanel();}else boot();

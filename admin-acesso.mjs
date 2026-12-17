@@ -1,13 +1,10 @@
-// Proteção local por senha do painel dos noivos (WebCrypto, sem dependências).
-// Não é segurança de servidor: dissuade quem apenas pega o aparelho/navegador e protege o localStorage em repouso.
-// A senha nunca é guardada; só um verificador derivado (PBKDF2-SHA-256 + sal aleatório) e a lista cifrada (AES-GCM, IV novo a cada gravação).
-import { parseBackup } from './domain.mjs?v=202612150538';
+// Cofre cifrado da versão com senha (WebCrypto). Desde 17/12/2026 o painel não pede senha: estas funções existem só para liberar uma lista que já estava cifrada.
+import { parseBackup } from './domain.mjs?v=202612171948';
 
 export const ITERACOES = 250_000;
-export const SENHA_MIN = 8;
 export const SESSAO_MS = 30 * 24 * 3600_000;
 export const CHAVE_COFRE = 'jb-lista-noivos-v2';
-export const CHAVE_LEGADA = 'jb-lista-noivos-v1';
+export const CHAVE_LISTA = 'jb-lista-noivos-v1'; // lista em texto (sem senha)
 export const CHAVE_META = 'jb-lista-noivos-meta';
 export const CHAVE_TENTATIVAS = 'jb-lista-noivos-tentativas';
 export const CHAVE_SESSAO = 'jb-lista-noivos-sessao';
@@ -16,12 +13,6 @@ const enc = new TextEncoder(), dec = new TextDecoder();
 const b64 = (buf) => { let s = ''; for (const b of new Uint8Array(buf)) s += String.fromCharCode(b); return btoa(s); };
 const unb64 = (t) => Uint8Array.from(atob(t), (c) => c.charCodeAt(0));
 const normaliza = (senha) => String(senha).normalize('NFC');
-
-export function validarSenhaNova(senha, confirmacao) {
-  if (typeof senha !== 'string' || [...senha].length < SENHA_MIN) throw Error(`A senha precisa ter pelo menos ${SENHA_MIN} caracteres.`);
-  if (senha !== confirmacao) throw Error('A confirmação não confere com a senha.');
-  return true;
-}
 
 async function derivar(senha, sal, iteracoes) {
   const base = await crypto.subtle.importKey('raw', enc.encode(normaliza(senha)), 'PBKDF2', false, ['deriveBits']);
@@ -91,24 +82,6 @@ function comBanco(modo, acao) {
 export const guardarChave = (chave) => comBanco('readwrite', (s) => s.put(chave, 'atual'));
 export const lerChave = () => comBanco('readonly', (s) => s.get('atual'));
 export const esquecerChave = () => comBanco('readwrite', (s) => s.delete('atual'));
-
-/** Regrava a lista com IV novo, mantendo sal e verificador. */
-export async function gravarCofre(cofre, chave, linhas) {
-  const dados = await cifrar(chave, parseBackup(JSON.stringify({ version: 1, rows: linhas })));
-  return { ...cofre, ...dados };
-}
-
-export async function trocarSenha(cofre, atual, nova, confirmacao, iteracoes = ITERACOES) {
-  validarSenhaNova(nova, confirmacao);
-  const { linhas } = await abrirCofre(cofre, atual);
-  return { ...(await criarCofre(nova, linhas, iteracoes)), linhas };
-}
-
-/** Migração: lista antiga em texto puro (v1) -> cofre. Falha (sem perder nada) se a lista antiga for inválida. */
-export async function migrarLegado(textoLegado, senha, iteracoes = ITERACOES) {
-  const linhas = parseBackup(textoLegado);
-  return { ...(await criarCofre(senha, linhas, iteracoes)), linhas };
-}
 
 /** Atraso (ms) antes de aceitar nova tentativa após `falhas` erros seguidos: 0 até 2, depois 2s, 4s, 8s... até 5 min. Só dissuasão. */
 export function atrasoTentativas(falhas) { return falhas < 3 ? 0 : Math.min(2 ** (falhas - 2) * 1000, 300_000); }
