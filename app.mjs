@@ -1,19 +1,19 @@
 // V2 · inicialização e estado de navegação.
 // Estado: capa (envelope) -> abrindo (carta sai do envelope) -> leitura; leitura <-> resposta (painel RSVP) e foto (modo foco).
 // Música é independente. Efeitos de papel (paper-sound.mjs) seguem o controle de som.
-import { BookController } from './book-controller.mjs?v=202612171948';
-import { MotionController } from './motion-controller.mjs?v=202612171948';
-import { AudioController } from './audio-controller.mjs?v=202612171948';
-import { RsvpController } from './rsvp-controller.mjs?v=202612171948';
-import { PaperSound } from './paper-sound.mjs?v=202612171948';
-import { Abertura, Coreografia } from './abertura.mjs?v=202612171948';
-import { FocoFotos, montarFolhas, normalizarFotos, planoUmaPorFolha, fotosProvisorias } from './fotos.mjs?v=202612171948';
-import { montarTextos } from './textos.mjs?v=202612171948';
-import { carregarConfig } from './config.mjs?v=202612171948';
-import { lerContexto } from './share.mjs?v=202612171948';
-import { montarFolhaPresentes } from './presentes.mjs?v=202612171948';
-import { montarFolhaPix } from './pix.mjs?v=202612171948';
-import { qrPix } from './pix-qr.mjs?v=202612171948';
+import { BookController } from './book-controller.mjs?v=202612172014';
+import { MotionController } from './motion-controller.mjs?v=202612172014';
+import { AudioController } from './audio-controller.mjs?v=202612172014';
+import { RsvpController } from './rsvp-controller.mjs?v=202612172014';
+import { PaperSound } from './paper-sound.mjs?v=202612172014';
+import { Abertura, Coreografia } from './abertura.mjs?v=202612172014';
+import { FocoFotos, montarFolhas, normalizarFotos, planoUmaPorFolha, fotosProvisorias } from './fotos.mjs?v=202612172014';
+import { montarTextos } from './textos.mjs?v=202612172014';
+import { carregarConfig } from './config.mjs?v=202612172014';
+import { lerContexto } from './share.mjs?v=202612172014';
+import { montarFolhaPresentes } from './presentes.mjs?v=202612172014';
+import { montarFolhaPix } from './pix.mjs?v=202612172014';
+import { qrPix } from './pix-qr.mjs?v=202612172014';
 
 const $ = (id) => document.getElementById(id);
 const app = $('app');
@@ -84,7 +84,7 @@ function preencherConvite() {
   if (contexto.modo === 'invalido') { para.textContent = 'O link não abriu por completo, mas você pode abrir a carta e responder normalmente.'; para.classList.add('is-warn'); para.hidden = false; }
   $('cover-eyebrow').textContent = T.envelope.eyebrow;
   $('env-para').textContent = T.envelope.para;
-  $('env-para').classList.toggle('is-longo', T.envelope.para.length > 26);
+  $('env-para').classList.toggle('is-longo', T.envelope.para.length > 18);
 
   const rev = sheets[0];
   const nome = rev.querySelector('.reveal__nome');
@@ -325,6 +325,8 @@ const ro = new ResizeObserver(() => {
 ro.observe(stage);
 aplicarEscala();
 syncSound();
+// Se a fonte Parisienne terminar de carregar após a abertura, remede as folhas para preservar o encaixe na tela.
+document.fonts?.ready.then(() => { if (book.opened) book.measureSize(true); });
 
 /* ---- pré-carregamento com a página ociosa (envelope parado): imagens da 1ª/2ª folha e metadados da música ---- */
 function ocioso(fn) { (window.requestIdleCallback ? (f) => requestIdleCallback(f, { timeout: 3000 }) : (f) => setTimeout(f, 1500))(fn); }

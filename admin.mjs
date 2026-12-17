@@ -1,5 +1,5 @@
-import { validateRow, inviteLinkV2, adminTotals, parseBackup, csvCell, parseNomesAcompanhantes, conferirNomesUnicos, isDemoBackup } from './domain.mjs?v=202612171948';
-import * as A from './admin-acesso.mjs?v=202612171948';
+import { validateRow, inviteLinkV2, adminTotals, parseBackup, csvCell, parseNomesAcompanhantes, conferirNomesUnicos, isDemoBackup } from './domain.mjs?v=202612172014';
+import * as A from './admin-acesso.mjs?v=202612172014';
 const $=s=>document.querySelector(s), esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // `?demo=1` abre o painel sobre a lista de demonstração (namespace jb-demo-v2:*), sem tocar a lista real.
 // Sem senha (Will, 17/12/2026): a lista real fica em texto no localStorage deste navegador. Cofre cifrado antigo é liberado uma vez (ver boot).
@@ -51,8 +51,8 @@ document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',
 
 /* ---------- lista ---------- */
 const semAcento=t=>t.normalize('NFD').replace(/[̀-ͯ]/g,'').toLocaleLowerCase('pt-BR');
-const FILTROS=[['todos','Todos',()=>true],['enviar','A enviar',r=>!r.enviado&&r.status==='pendente'],['pendente','Sem resposta',r=>r.status==='pendente'],['confirmado','Vão',r=>r.status==='confirmado'],['recusado','Não vão',r=>r.status==='recusado']];
-function situacao(row){if(row.status==='confirmado')return['ok',`Vão ${row.confirmed} de ${row.capacity}`];if(row.status==='recusado')return['no','Não vão'];return row.enviado?['wait','Aguardando resposta']:['todo','Link não enviado'];}
+const FILTROS=[['todos','Todos',()=>true],['enviar','A enviar',r=>!r.enviado&&r.status==='pendente'],['aguardando','Aguardando',r=>r.status==='pendente'&&!!r.aguardando],['pendente','Sem resposta',r=>r.status==='pendente'],['confirmado','Vão',r=>r.status==='confirmado'],['recusado','Não vão',r=>r.status==='recusado']];
+function situacao(row){if(row.status==='confirmado')return['ok',`Vão ${row.confirmed} de ${row.capacity}`];if(row.status==='recusado')return['no','Não vão'];if(row.aguardando)return['wait','Aguardando resposta'];return row.enviado?['sent','Link enviado']:['todo','Link não enviado'];}
 const vagasTxt=n=>n+(n===1?' vaga':' vagas');
 function draw(){
   const total=adminTotals(rows),pct=total.capacity?Math.round(total.confirmed/total.capacity*100):0,aEnviar=rows.filter(FILTROS[1][2]).length;
@@ -73,15 +73,14 @@ $('#search').addEventListener('input',draw);$('#sort').addEventListener('change'
 function desenharConvite(){
   const row=rows.find(r=>r.id===abertoId);if(!row){fecharSheet();return;}
   $('#convite-titulo').textContent=row.name;$('#convite-sub').textContent=`${vagasTxt(row.capacity)} · código ${row.id.slice(0,8)}`;
-  const st=row.status,nomes=row.acompanhantes||[];
+  const st=row.status,resp=st==='pendente'?(row.aguardando?'aguardando':'pendente'):st,nomes=row.acompanhantes||[];
   $('#convite-body').innerHTML=`
   <h3>Resposta</h3>
-  <div class="gl-seg" role="group" aria-label="Resposta do convidado">${[['pendente','Sem resposta'],['confirmado','Vão'],['recusado','Não vão']].map(([v,t])=>`<button type="button" data-status="${v}" aria-pressed="${st===v}">${t}</button>`).join('')}</div>
+  <div class="gl-seg gl-seg--4" role="group" aria-label="Resposta do convidado">${[['pendente','Sem resposta'],['aguardando','Aguardando resposta'],['confirmado','Vão'],['recusado','Não vão']].map(([v,t])=>`<button type="button" data-status="${v}" aria-pressed="${resp===v}">${t}</button>`).join('')}</div>
   ${st==='confirmado'?`<div class="gl-count"><span id="conf-label">Quantas pessoas vão?</span><div class="gl-stepper"><button type="button" data-conf="-1" aria-label="Menos uma pessoa" ${row.confirmed<=1?'disabled':''}>−</button><input data-confirmed type="number" min="1" max="${row.capacity}" value="${row.confirmed}" inputmode="numeric" aria-labelledby="conf-label"><button type="button" data-conf="1" aria-label="Mais uma pessoa" ${row.confirmed>=row.capacity?'disabled':''}>+</button></div></div>`:''}
   <h3>Link do convite</h3>
   <div class="gl-actions">
     <a class="gl-btn gl-btn--wa" data-whats href="${esc('https://wa.me/?text='+encodeURIComponent(mensagemEnvio(row)))}" target="_blank" rel="noopener noreferrer">Enviar pelo WhatsApp</a>
-    <div id="ask-enviado" class="gl-ask" hidden>Enviou a mensagem? <button type="button" data-marcar-enviado>Marcar como enviado</button></div>
     <button type="button" class="gl-btn" data-copy-v2>Copiar link</button>
     <label class="gl-check"><input type="checkbox" data-enviado ${row.enviado?'checked':''}> Link já enviado</label>
     <a class="gl-btn gl-btn--ghost" data-open-v2 href="${esc(linkV2(row))}" target="_blank" rel="noopener">Conferir o convite ↗</a>
@@ -100,10 +99,11 @@ async function salvar(row,mudanca,okText){try{const updated=validateRow({...row,
 async function copiar(link,okText){try{await navigator.clipboard.writeText(link);msg(okText);}catch{msg('Copie o link abaixo:');const input=document.createElement('input');input.value=link;input.readOnly=true;input.setAttribute('aria-label','Link do convite para copiar');box().querySelector('.admin-row-message').append(input);input.focus();input.select();}}
 box().addEventListener('click',async e=>{
   const row=rows.find(r=>r.id===abertoId);if(!row)return;const t=e.target.closest('button,a');if(!t)return;
-  if(t.dataset.status){const s=t.dataset.status;if(s===row.status)return;const confirmed=s==='confirmado'?row.capacity:0;await salvar(row,{status:s,confirmed},{pendente:`${row.name}: sem resposta.`,confirmado:`${row.name}: vão ${confirmed} de ${row.capacity}. Ajuste a quantidade se preciso.`,recusado:`${row.name}: não vão.`}[s]);return;}
+  if(t.dataset.status){const s=t.dataset.status,atual=row.status==='pendente'?(row.aguardando?'aguardando':'pendente'):row.status;if(s===atual)return;
+    const mudanca=s==='aguardando'?{status:'pendente',aguardando:true,confirmed:0}:{status:s,aguardando:false,confirmed:s==='confirmado'?row.capacity:0};
+    await salvar(row,mudanca,{pendente:`${row.name}: sem resposta.`,aguardando:`${row.name}: aguardando resposta.`,confirmado:`${row.name}: vão ${mudanca.confirmed} de ${row.capacity}. Ajuste a quantidade se preciso.`,recusado:`${row.name}: não vão.`}[s]);return;}
   if(t.dataset.conf){const n=Math.min(row.capacity,Math.max(1,row.confirmed+Number(t.dataset.conf)));if(n!==row.confirmed)await salvar(row,{confirmed:n},`${row.name}: vão ${n} de ${row.capacity}.`);return;}
-  if('whats' in t.dataset){box().querySelector('#ask-enviado').hidden=!!row.enviado;return;}
-  if('marcarEnviado' in t.dataset){await salvar(row,{enviado:true},`${row.name}: link marcado como enviado.`);return;}
+  if('whats' in t.dataset){if(!row.enviado)setTimeout(()=>{const atual=rows.find(r=>r.id===row.id);if(atual&&!atual.enviado)salvar(atual,{enviado:true},`${atual.name}: link marcado como enviado.`);},0);return;}
   if('copyV2' in t.dataset){try{await copiar(linkV2(row),'Link copiado. Cole na conversa do convidado.');}catch(error){msg(error.message);}return;}
   if('saveNames' in t.dataset){try{const names=parseNomesAcompanhantes(box().querySelector('[data-names]').value);const {acompanhantes:_a,...sem}=row;const updated=conferirNomesUnicos(validateRow(names.length?{...sem,acompanhantes:names}:sem));await persist(rows.map(r=>r.id===row.id?updated:r));draw();toast(`Nomes de ${row.name} salvos (${names.filter(Boolean).length}). O link já usa os nomes novos.`);}catch(error){msg(error.message);}return;}
   if(t.dataset.editStep){const inp=box().querySelector('[data-edit-cap]');inp.value=Math.min(20,Math.max(1,(Number(inp.value)||1)+Number(t.dataset.editStep)));return;}
@@ -134,7 +134,7 @@ function exportar(){if(corrupt){$('#backup-feedback').textContent='A lista não 
     .then(()=>{$('#backup-feedback').textContent='Backup baixado e compartilhado. Ele não é cifrado: deixe só em local privado.';})
     .catch(e=>{if(e?.name!=='AbortError')$('#backup-feedback').textContent='Backup baixado. O compartilhamento não abriu neste aparelho; envie o arquivo baixado manualmente se quiser uma cópia.';});}}
 $('#backup').addEventListener('click',exportar);$('#backup-icone').addEventListener('click',()=>{exportar();toast('Backup baixado. Escolha onde guardar uma cópia, se o aparelho oferecer.');});
-$('#csv').addEventListener('click',()=>{download('﻿'+[['Código','Titular','Vagas totais','Status','Pessoas confirmadas','Link enviado','Acompanhantes (nomes)'],...rows.map(r=>[r.id,r.name,r.capacity,r.status,r.confirmed,r.enviado?'sim':'não',(r.acompanhantes||[]).join(' | ')])].map(row=>row.map(csvCell).join(';')).join('\r\n'),'lista-convidados.csv','text/csv;charset=utf-8');});
+$('#csv').addEventListener('click',()=>{download('﻿'+[['Código','Titular','Vagas totais','Status','Pessoas confirmadas','Link enviado','Acompanhantes (nomes)'],...rows.map(r=>[r.id,r.name,r.capacity,r.status==='pendente'&&r.aguardando?'aguardando':r.status,r.confirmed,r.enviado?'sim':'não',(r.acompanhantes||[]).join(' | ')])].map(row=>row.map(csvCell).join(';')).join('\r\n'),'lista-convidados.csv','text/csv;charset=utf-8');});
 $('#import').addEventListener('change',async event=>{candidate=null;$('#import-preview').hidden=true;const file=event.target.files[0];try{if(!file)return;if(file.size>2_000_000)throw Error('Backup muito grande.');const text=await file.text();candidate=parseBackup(text);candidateDemo=isDemoBackup(text);$('#demo-import-box').hidden=candidateDemo===DEMO;$('#demo-import-ok').checked=false;const total=adminTotals(candidate);$('#import-description').textContent=`O backup contém ${candidate.length} convites, ${total.capacity} vagas e ${total.confirmed} pessoas confirmadas. A restauração substituirá a lista atual de ${rows.length} convites. Exporte a lista atual antes de prosseguir.${candidateDemo&&!DEMO?' ATENÇÃO: este backup é de DEMONSTRAÇÃO (dados fictícios).':''}${!candidateDemo&&DEMO?' ATENÇÃO: este backup é da lista REAL e você está no painel de demonstração.':''}`;$('#import-preview').hidden=false;}catch(error){$('#backup-feedback').textContent=error.message;}event.target.value='';});
 $('#confirm-import').addEventListener('click',async()=>{if(!candidate)return;if(candidateDemo!==DEMO&&!$('#demo-import-ok').checked){$('#backup-feedback').textContent=candidateDemo?'Este backup é de demonstração. Marque a confirmação explícita para colocá-lo na lista real.':'Este backup é da lista real. Marque a confirmação explícita para colocá-lo na demonstração.';return;}try{await persist(candidate);if(!DEMO){meta={...meta,alteracoes:0};saveMeta();updateBackupUi();}candidate=null;corrupt=false;$('#storage-error').hidden=true;$('#add-form button[type=submit]').disabled=false;$('#backup').disabled=false;$('#backup-icone').disabled=false;$('#csv').disabled=false;$('#import-preview').hidden=true;draw();$('#backup-feedback').textContent='Backup restaurado neste navegador.';}catch(error){$('#backup-feedback').textContent=`Não foi possível restaurar: ${error.message}`;}});
 $('#cancel-import').addEventListener('click',()=>{candidate=null;$('#import-preview').hidden=true;});

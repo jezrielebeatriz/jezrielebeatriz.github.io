@@ -86,9 +86,18 @@ export function validateRow(row) {
   if (row.status === 'confirmado' && row.confirmed === 0) throw Error('Um convite confirmado precisa de pelo menos uma pessoa.');
   // `acompanhantes` é opcional (nomes pré-definidos para o link V2); linhas antigas continuam idênticas.
   const names = row.acompanhantes === undefined ? null : validateInviteV2(row).acompanhantes;
-  // `enviado` é opcional (marcação manual dos noivos: o link já foi mandado ao convidado). Ausente = não enviado.
+  // `enviado` é opcional (marcação de que o link foi mandado ao convidado; automático ao abrir WhatsApp ou manual). Ausente = não enviado.
   if (row.enviado !== undefined && typeof row.enviado !== 'boolean') throw Error('Marcação de link enviado inválida.');
-  return {...invite, ...(names?.length ? { acompanhantes: names } : {}), status: row.status, confirmed: row.confirmed, ...(row.enviado ? { enviado: true } : {})};
+  // `aguardando` é opcional (marcação manual dos noivos quando o convite ainda está pendente). Só vale com status 'pendente'.
+  if (row.aguardando !== undefined && typeof row.aguardando !== 'boolean') throw Error('Marcação de aguardando resposta inválida.');
+  return {
+    ...invite,
+    ...(names?.length ? { acompanhantes: names } : {}),
+    status: row.status,
+    confirmed: row.confirmed,
+    ...(row.enviado ? { enviado: true } : {}),
+    ...(row.status === 'pendente' && row.aguardando ? { aguardando: true } : {}),
+  };
 }
 export function adminTotals(rows) {
   return rows.reduce((total, raw) => {

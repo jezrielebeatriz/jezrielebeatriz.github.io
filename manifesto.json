@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-17T19:48:44.910Z",
+  "generatedAt": "2026-12-17T20:14:44.398Z",
   "files": [
     {
       "file": "admin.html",
-      "bytes": 19005,
-      "sha256": "32f28da573133f7e69860ed4ed16a491851edda81a1a761f65d4ef87adb340d8"
+      "bytes": 20016,
+      "sha256": "0f6cc2ef79a1b895cff04024e7c982d54bb9bcb4229ec3ab6953cc3f6184cac8"
     },
     {
       "file": "style.css",
@@ -13,18 +13,18 @@
     },
     {
       "file": "admin.mjs",
-      "bytes": 25239,
-      "sha256": "806a9f6fab13c8f7397bda548daebd48dde21dc610ca9db0cabf68f82bbf0538"
+      "bytes": 25604,
+      "sha256": "32af4026fee245306a8f135e6361b8504bacae479743617742fb09e8d5eb7992"
     },
     {
       "file": "admin-acesso.mjs",
       "bytes": 7860,
-      "sha256": "27a29a364aead0f0af6ab4fcc2bde9006780c35eda68446932008a42c5d240a9"
+      "sha256": "a6dbd7117ed6aec49c7c24a131979e269fad455392ae48faf719765a5a7b6a42"
     },
     {
       "file": "domain.mjs",
-      "bytes": 8897,
-      "sha256": "fe0cb694dba7ba30095450d99b175d95df56cf257ea1eb879d1d3ae8cbb367a3"
+      "bytes": 9297,
+      "sha256": "3dabd6153588a71b9f0c81aa07c0e8fdd7dddfffa1e712b5ec3795d36eef0123"
     },
     {
       "file": ".nojekyll",
@@ -33,23 +33,23 @@
     },
     {
       "file": "index.html",
-      "bytes": 17655,
-      "sha256": "cfb1020b2ab738803a21fca3a7ead6685a9b8f41bb83fcdc1e2d2d0e7589cafe"
+      "bytes": 17754,
+      "sha256": "0e4c0689c2e9350b9e282d709b578eddf1f18e6609d2679694bf74ff5151abd1"
     },
     {
       "file": "theme.css",
-      "bytes": 45032,
-      "sha256": "5f1e2869397318149d0b7faecc9044fd8f8cd98e717efa7f8dd43014a67d85a3"
+      "bytes": 46641,
+      "sha256": "315dc65a4393845037f1180c6f01160f78488053e11822cc6951924a08b919c6"
     },
     {
       "file": "app.mjs",
-      "bytes": 17486,
-      "sha256": "ab02a4ac07b3193f48e8f7308ee1d0b6558681a43533db6c917c0e25e78086f6"
+      "bytes": 17681,
+      "sha256": "e9e5ee8ccb2642f08938427edcbacbb3a7b9677a0e4a53211402c4d8a08497ab"
     },
     {
       "file": "book-controller.mjs",
       "bytes": 21987,
-      "sha256": "5e39f7510c24666866a47f9f1d5bef481acb03814444c14e5e9df30e8702c017"
+      "sha256": "b475bee6952f97d36b1595137e1b166971fd5a7e0b69206269824d275c64c637"
     },
     {
       "file": "motion-controller.mjs",
@@ -64,17 +64,17 @@
     {
       "file": "rsvp-controller.mjs",
       "bytes": 17384,
-      "sha256": "46031fdc70d8f355dde703721aed8e34838918f08e04c3f089be5151cdefb965"
+      "sha256": "7e13703de8c23ab362f442b675dc39d40ca4f8b2e111b252163c3199ee813ed1"
     },
     {
       "file": "share.mjs",
       "bytes": 5139,
-      "sha256": "79cb1b586ec9bbea9889aac9a047cb520386efa8243827faf422795bb8952c2d"
+      "sha256": "7435c5eca121c2268b90d12e5c879b2261cd5f2d26b589541304d4b4cf6cb92b"
     },
     {
       "file": "config.mjs",
       "bytes": 3040,
-      "sha256": "8bd45c6b370eba2382038f4be99f70711810ab514077ad8bdacd39e03832b667"
+      "sha256": "ed107ca77fe78dade90c68f9c825b2b4b0c1a7ef40487ecccd48a0b71b298c2e"
     },
     {
       "file": "textos.mjs",
@@ -89,7 +89,7 @@
     {
       "file": "abertura.mjs",
       "bytes": 9728,
-      "sha256": "3b4755bbb55e45fed77c625a5ecfc8e9abbdf71339cf8f4632d433addd501607"
+      "sha256": "94e692d68ecf14f2bca8f0e696462545ffcf97443f4506a5a0e8856a1dd96c45"
     },
     {
       "file": "fotos.mjs",
@@ -114,17 +114,17 @@
     {
       "file": "demo/index.html",
       "bytes": 3503,
-      "sha256": "17f4ca3e84b4f0f5d31bd6a21889aebcbf83a47d55c91f34f03572d053c00806"
+      "sha256": "a926b31d01332b692790e9876c73080a7216d7f2714a3628b7a149a26eb40dce"
     },
     {
       "file": "demo/demo.mjs",
       "bytes": 4517,
-      "sha256": "f9ccc72dd6373494447e41a3737103be2b92f24430da0dfdca0a978d08bfd381"
+      "sha256": "6d903e9c3240f1bb66cad5d209d36121efe8945ca089e10f8be78098c97c8f7d"
     },
     {
       "file": "demo/demo-lab.mjs",
       "bytes": 4626,
-      "sha256": "f9ccb5238d0980b2986c4c8d96e61123c1c805ecd56a2562eaecd8776f478297"
+      "sha256": "c15c4147618b5cfaceb423e28666e67b00525f21c4f71daab1eb6d4785ab6e6d"
     },
     {
       "file": "assets/flores-v2-480.webp",
@@ -175,6 +175,21 @@
       "file": "assets/fotos/casal-3-960.webp",
       "bytes": 256524,
       "sha256": "da96a60f7ad6d612cc203b5705b864829c3ea9cb90611f09e4278bba63478c47"
+    },
+    {
+      "file": "assets/fontes/parisienne-latin.woff2",
+      "bytes": 22600,
+      "sha256": "cf3c285d1ec1ee935746c475ca71e20d9f1fc3b5d62166e2523acdd0737e239c"
+    },
+    {
+      "file": "assets/fontes/parisienne-latin-ext.woff2",
+      "bytes": 14232,
+      "sha256": "652fa5786f9ca3be5718cfeba62261ae745ef0ea5efdc264e2b727fafb3d2a11"
+    },
+    {
+      "file": "assets/fontes/parisienne.LICENSE",
+      "bytes": 4433,
+      "sha256": "1dd84b611f4bed7f9ff9089e76a96337b187e6f283a4ab33bcb987f844f2c4db"
     },
     {
       "file": "audio/musica-convite-instrumental.m4a",
