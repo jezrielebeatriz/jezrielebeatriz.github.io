@@ -1,7 +1,7 @@
 // Painel de resposta (RSVP) sobre o cenário, FORA do livro (sem captura de gestos de folha).
 // Nunca usa innerHTML com dados do convite/link/rascunho: tudo via textContent/atributos.
-import { validatePeople } from './domain.mjs?v=202612172055';
-import { montarMensagem, nomeTravado, linkWhatsApp, chaveRascunho, lerRascunho, gravarRascunho, mensagemAlternativa } from './share.mjs?v=202612172055';
+import { validatePeople } from './domain.mjs?v=202612182011';
+import { montarMensagem, nomeTravado, linkWhatsApp, chaveRascunho, lerRascunho, gravarRascunho, mensagemAlternativa } from './share.mjs?v=202612182011';
 
 const STATUS = [
   { v: 'vai', rotulo: 'Vou' },

@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-17T20:55:59.423Z",
+  "generatedAt": "2026-12-18T20:11:50.703Z",
   "files": [
     {
       "file": "admin.html",
       "bytes": 19342,
-      "sha256": "ffef136c8588762d6ad9277c952fe7954941478f5426e0581402b53fc250dbb9"
+      "sha256": "a6ac05d4c3836ceae1f7db2f7f638d5c8cfa4c0a89bae710c4df6a08ddc9e852"
     },
     {
       "file": "style.css",
@@ -14,12 +14,12 @@
     {
       "file": "admin.mjs",
       "bytes": 25604,
-      "sha256": "b386838b3d3e8c455423bc19c373e98e97242597498f386a86a944525b892f04"
+      "sha256": "392fd3c973f6246a8942e1d5c80b47baf5e4218f2666a4519adda25e552ea6f8"
     },
     {
       "file": "admin-acesso.mjs",
       "bytes": 7860,
-      "sha256": "3217db50228f05eac463ec7181fd7f3277c847dfd957901d85d1ec2f5c7cfe39"
+      "sha256": "823381d4de925c540e68efa910e8e2a173e0813107b39387c9509056e532b2ea"
     },
     {
       "file": "domain.mjs",
@@ -34,22 +34,22 @@
     {
       "file": "index.html",
       "bytes": 17754,
-      "sha256": "80f279430b7e6a795ac58c6bbca7b6384a196fa94b5deafba209fc009e521594"
+      "sha256": "58385e8453b11375806dbbaaea4c2d56cf9a91f45ab704e4e6788803a1ca34e5"
     },
     {
       "file": "theme.css",
-      "bytes": 48739,
-      "sha256": "02c433869bd77662249daf9602b0177a10adb785ad5cc853651a0b503628d3db"
+      "bytes": 50469,
+      "sha256": "b9185fdf1aed155dbd28bbca5247787c690e7eb279a8c22e93333d24053e3918"
     },
     {
       "file": "app.mjs",
       "bytes": 17681,
-      "sha256": "393e096a2e029864198a80d04e644a44e49aa6f6203fcc9a87ed2dc8497b6bfd"
+      "sha256": "f738bd60f083370f096a560d6427038c63b82e3a2e309a248267b8993bd0688e"
     },
     {
       "file": "book-controller.mjs",
       "bytes": 21987,
-      "sha256": "da14796795a218a4290fad80e6d1d5d67e97b1091d58534910fba607111f5039"
+      "sha256": "086b48b1cc175957bb809ecc67df1936563817649b0329f9ae1f417e9d6db849"
     },
     {
       "file": "motion-controller.mjs",
@@ -64,17 +64,17 @@
     {
       "file": "rsvp-controller.mjs",
       "bytes": 17384,
-      "sha256": "454f246aa51f52f10d07be7f0bbff79e030fdcd6a09680fa129ff144854980b2"
+      "sha256": "9c81bd805b897cbc203657c88c91d79c35b8ab260b82cdf448b60ee2c9006fe6"
     },
     {
       "file": "share.mjs",
       "bytes": 5139,
-      "sha256": "7c98fd42b45f1e33ef788e5835815bf7d87035f5bcff208fe2a16f6d8a96a988"
+      "sha256": "bf811227e3040f9d5f767f52395b78b0cdcabd601c879b4a5a73bd31e2b5af86"
     },
     {
       "file": "config.mjs",
-      "bytes": 3040,
-      "sha256": "665a88ce406c5a18684a07f8c73570b06673f14a90406edd88c0a489b8118853"
+      "bytes": 3872,
+      "sha256": "352a0524b4b6b3af1d2c53a9b8450bef73a6dac74626da67067905048f956101"
     },
     {
       "file": "textos.mjs",
@@ -89,12 +89,12 @@
     {
       "file": "abertura.mjs",
       "bytes": 9728,
-      "sha256": "a80196aa3e5b7c383516937886852d2024e2f3b269bff1afdc24edb5cf96184f"
+      "sha256": "f6b7e99e5f6730efb15148d085a8a35aafedda8d0ccdc1ed1f3ba0ac222eb70f"
     },
     {
       "file": "fotos.mjs",
-      "bytes": 14850,
-      "sha256": "13ac82875020c17f94c0ec52473e2a87567b506c4e3e3efe1694723de862f652"
+      "bytes": 14931,
+      "sha256": "5d5acb6bdeb8df041b2d4d95e1b748ef6d202c09f48cb84342fce8bdb23a91ce"
     },
     {
       "file": "presentes.mjs",
@@ -114,17 +114,17 @@
     {
       "file": "demo/index.html",
       "bytes": 4240,
-      "sha256": "516d9cbfce39a64878b6e8563de96de6b31ed9f28a7430e2c2f1a8607c034f77"
+      "sha256": "c2aea515b5adb7e958782d5326ab689b1824caf6667e900fec951fa60412ae79"
     },
     {
       "file": "demo/demo.mjs",
       "bytes": 4517,
-      "sha256": "f9d3451837705ee5afd4acda32e2a2c6bb2d31c509e5826b1175a928f20633aa"
+      "sha256": "c76aa6cd9f64cd717d08882c3277a152af7333227468cf9a090646ea5dc6546e"
     },
     {
       "file": "demo/demo-lab.mjs",
       "bytes": 4626,
-      "sha256": "883cbb2fce237874261c3ac6932bc40a7ee2efbbfed438c8c7076a3022063c57"
+      "sha256": "e381a4f6615f5b39749d52835621a367177529b660202dfc03a393d316212040"
     },
     {
       "file": "assets/flores-v2-480.webp",
@@ -148,33 +148,73 @@
     },
     {
       "file": "assets/fotos/casal-1-480.webp",
-      "bytes": 40106,
-      "sha256": "ced03d40db285bd37bd1e03d0cedea9a6ea0f53fe5a42c811b4059cec6d2f0c3"
+      "bytes": 42920,
+      "sha256": "c5948f6e964766042cab151dbeab6c7acc17ac6c2b2e97bc1c04ff31e1ed2ea4"
     },
     {
       "file": "assets/fotos/casal-1-960.webp",
-      "bytes": 117414,
-      "sha256": "898eff725d4dde2b68a65508a63e453b97fce9f83fcea51e949cef6fbca7d719"
+      "bytes": 157684,
+      "sha256": "52e32a1baef902f0fb2c3528fa24de59eb858625d9acd99bb4b1b0808265ed6c"
     },
     {
       "file": "assets/fotos/casal-2-480.webp",
-      "bytes": 90258,
-      "sha256": "125a47ee2d8054a04400da1674212c536bffb9fbe397e247fcc7bd2346c0e495"
+      "bytes": 45144,
+      "sha256": "737df7c66267286501ef3eb9978f0f9a6f39c69d1c27e999c1b9f4bf59962555"
     },
     {
       "file": "assets/fotos/casal-2-960.webp",
-      "bytes": 241614,
-      "sha256": "f8efb14f660108ab3b3defccc51f620a83423e49bc123d5d6182b6edebf92cce"
+      "bytes": 168230,
+      "sha256": "3aa8035de32ad6433182926a114c554ae7f9e48ba31b735d41d696e9a34b5d4f"
     },
     {
       "file": "assets/fotos/casal-3-480.webp",
-      "bytes": 94074,
-      "sha256": "2f2ecdda2d237d1970fb2871e316e8b28cf0a1f37865a21a6798991b3ee33dc4"
+      "bytes": 80068,
+      "sha256": "2de26f0eece9624d192d090080adfad9c0e9deb2fdd3627dee5d8e1770d57a06"
     },
     {
       "file": "assets/fotos/casal-3-960.webp",
-      "bytes": 256524,
-      "sha256": "da96a60f7ad6d612cc203b5705b864829c3ea9cb90611f09e4278bba63478c47"
+      "bytes": 235570,
+      "sha256": "966013584db9fb658aae335316481dbd749e1b6946cae716080306ab7cc91d9c"
+    },
+    {
+      "file": "assets/fotos/casal-4-480.webp",
+      "bytes": 19542,
+      "sha256": "2609e6b6d27f17be5b46237b22e621f11e8302ab1b1d404686a463663cb60127"
+    },
+    {
+      "file": "assets/fotos/casal-4-960.webp",
+      "bytes": 79056,
+      "sha256": "0c6f6d5b421fad7cecefc24375e1c3fca0483d86f13646d5f0ed58d96f03faea"
+    },
+    {
+      "file": "assets/fotos/casal-5-480.webp",
+      "bytes": 108472,
+      "sha256": "345350239b64af7a2476a4a6f545169c7446bd01c54f592c1dd6c30a4aef474a"
+    },
+    {
+      "file": "assets/fotos/casal-5-960.webp",
+      "bytes": 396868,
+      "sha256": "6768d5fc19d26d9211acfa4a1f9ad4ec7ff5dc0babfa6aaca48baa2450605830"
+    },
+    {
+      "file": "assets/fotos/casal-6-480.webp",
+      "bytes": 37692,
+      "sha256": "e98033e63bcdc76c7bd7f45f9bbff02eaa4559fc0e3438d4ff22fd2c0aeb11dc"
+    },
+    {
+      "file": "assets/fotos/casal-6-960.webp",
+      "bytes": 104784,
+      "sha256": "40ec8f516620981bb14dc3b7b24c7724059e358e6538c63f957f75469c597b10"
+    },
+    {
+      "file": "assets/fotos/casal-7-480.webp",
+      "bytes": 47340,
+      "sha256": "ad3097e08f8dd6a3c744ceccd36910c4206421dcbff419c80d221e3ff09e7ed6"
+    },
+    {
+      "file": "assets/fotos/casal-7-960.webp",
+      "bytes": 176802,
+      "sha256": "7f4f348a711447c72a445d8dd69779411273a594432b581db6472e8a2e49182f"
     },
     {
       "file": "assets/fontes/parisienne-latin.woff2",

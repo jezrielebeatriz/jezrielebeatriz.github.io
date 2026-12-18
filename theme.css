@@ -441,8 +441,18 @@ textarea.field{min-height:200px;resize:vertical}
 .sheet--gal-uma .sheet__inner::before{content:"";position:absolute;left:50%;bottom:calc(var(--u) * 58 + env(safe-area-inset-bottom,0px));z-index:2;width:calc(var(--u) * 46);height:1px;margin-left:calc(var(--u) * -23);background:var(--gold);opacity:.7;pointer-events:none}
 .reduce .gal--uma .gal__btn img,.reduce .sheet.is-in .gal--uma .gal__btn img{transform:none;transition:none}
 @media (prefers-reduced-motion:reduce){.gal--uma .gal__btn img,.sheet.is-in .gal--uma .gal__btn img{transform:none;transition:none}}
-/* Celular retrato: a foto 9:16 já preenche a largura; ela pode ocupar toda a altura (cover suave) sem perder rostos. */
-@media (orientation:portrait) and (max-aspect-ratio:10/16){.gal--uma .gal__btn img{object-fit:cover;-webkit-mask-image:linear-gradient(to bottom,#000 80%,transparent 100%);mask-image:linear-gradient(to bottom,#000 80%,transparent 100%)}}
+/* Fotos paisagem (3:2): nunca cortam rostos em telas retrato; ficam inteiras no centro, dissolvendo as bordas
+   suavemente no fundo desfocado da própria foto (18/12/2026). Em tela paisagem (wide), tanto paisagem quanto
+   retrato ficam centradas no tamanho real da imagem, dissolvendo as laterais no fundo desfocado. */
+.gal--uma .gal__f--a[data-orient=paisagem] .gal__btn,.stage[data-layout=wide] .gal--uma .gal__f--a .gal__btn{display:flex;align-items:center;justify-content:center}
+.gal--uma .gal__f--a[data-orient=paisagem] .gal__btn img{position:relative;inset:auto;width:100%;height:auto;max-height:100%;object-fit:contain;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 10%,#000 90%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 10%,#000 90%,transparent 100%);transform:scale(1.01)}
+.sheet.is-in .gal--uma .gal__f--a[data-orient=paisagem] .gal__btn img{transform:scale(1.05)}
+.stage[data-layout=wide] .gal--uma .gal__f--a .gal__btn img{position:relative;inset:auto;width:auto;height:100%;max-width:100%;object-fit:contain;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 8%,#000 92%,transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 8%,#000 92%,transparent 100%)}
+.reduce .gal--uma .gal__f--a[data-orient=paisagem] .gal__btn img,.reduce .sheet.is-in .gal--uma .gal__f--a[data-orient=paisagem] .gal__btn img{transform:none;transition:none}
+@media (prefers-reduced-motion:reduce){.gal--uma .gal__f--a[data-orient=paisagem] .gal__btn img,.sheet.is-in .gal--uma .gal__f--a[data-orient=paisagem] .gal__btn img{transform:none;transition:none}}
+/* Celular retrato: fotos verticais (retrato 2:3 ou 9:16) preenchem toda a altura (cover suave) sem perder rostos;
+   fotos horizontais (paisagem) preservam o enquadramento inteiro acima. */
+@media (orientation:portrait) and (max-aspect-ratio:10/16){.gal--uma .gal__f--a[data-orient=retrato] .gal__btn img{object-fit:cover;-webkit-mask-image:linear-gradient(to bottom,#000 80%,transparent 100%);mask-image:linear-gradient(to bottom,#000 80%,transparent 100%)}}
 /* A foto em tela cheia entra só com fade: o deslocamento padrão das linhas (--dy) a empurrava 19 px para fora da folha,
    a medição de "não cabe" ligava o modo simples e a dobra pelo canto sumia (corrigido 17/11/2026). */
 .js .sheet--gal-uma .gal__f.line{transform:none}

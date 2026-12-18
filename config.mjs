@@ -1,7 +1,7 @@
 // Configuração pública da V2. NÃO colocar tokens ou lista de convidados aqui.
 // WhatsApp de destino: número do noivo informado e autorizado por Will em 17/11/2026 (ver DECISOES.md).
 // Vazio = o convidado escolhe o contato no próprio WhatsApp (comportamento anterior).
-import { fotosProvisorias } from './fotos.mjs?v=202612172055';
+import { fotosProvisorias } from './fotos.mjs?v=202612182011';
 
 const base = {
   casal: 'Jezriel e Beatriz',
@@ -17,10 +17,25 @@ const base = {
    * Sem fotos, a folha de memórias não existe. Enquanto as fotos do casal não chegam, entram 3 imagens PROVISÓRIAS
    * (recortes das duas bases de demonstração). Em demonstração, ?fotos=N simula de 0 a 20.
    */
-  // Prévia local para o casal (12/11/2026): as 3 fotos enviadas, repetidas em alternância até o limite de 20.
-  // As fotos ficam em assets/fotos/ (fora do Git e fora do pacote público até autorização de publicação).
-  // 17/11/2026: uma foto entre cada versículo (3 fotos do casal, sem repetição).
-  fotos: [1, 2, 3].map((n) => ({ src: `assets/fotos/casal-${n}-480.webp`, srcset: `assets/fotos/casal-${n}-480.webp 480w, assets/fotos/casal-${n}-960.webp 960w`, w: 480, h: 854, alt: 'Jezriel e Beatriz', foco: '50% 38%' })),
+  // Fotos do casal (18/12/2026): 7 fotos otimizadas via scripts/otimizar-fotos.py (WebP 480w/960w, sem metadados).
+  // Ordem sequencial 1..7, intercaladas aos versículos em app.mjs (fotos extras seguem antes da Celebração).
+  // Dimensões reais (w/h) preservam a proporção sem salto de layout e distinguem paisagem (3:2) de retrato (2:3).
+  fotos: [
+    { n: 1, w: 480, h: 328, foco: '50% 42%', alt: 'Jezriel e Beatriz sentados no banco de madeira no jardim' },
+    { n: 2, w: 480, h: 320, foco: '48% 55%', alt: 'Jezriel e Beatriz sentados na grama com a Bíblia aberta ao pôr do sol' },
+    { n: 3, w: 480, h: 720, foco: '48% 52%', alt: 'Jezriel e Beatriz se olhando sob a árvore florida' },
+    { n: 4, w: 480, h: 320, foco: '48% 50%', alt: 'Jezriel e Beatriz de mãos dadas no campo ao pôr do sol' },
+    { n: 5, w: 480, h: 720, foco: '50% 48%', alt: 'Jezriel e Beatriz de mãos dadas sorrindo sob a árvore florida' },
+    { n: 6, w: 480, h: 320, foco: '50% 42%', alt: 'Jezriel e Beatriz sorrindo no balanço de madeira' },
+    { n: 7, w: 480, h: 320, foco: '50% 45%', alt: 'Jezriel e Beatriz de mãos dadas junto ao banco de madeira' },
+  ].map(({ n, w, h, foco, alt }) => ({
+    src: `assets/fotos/casal-${n}-480.webp`,
+    srcset: `assets/fotos/casal-${n}-480.webp 480w, assets/fotos/casal-${n}-960.webp 960w`,
+    w,
+    h,
+    alt,
+    foco,
+  })),
   fotosProvisorias: false,
   /**
    * Lista de presentes: link externo. Desde 05/12/2026 (Will): lista de afiliados no Mercado Livre (antes: Lista Ideal, 21/11/2026).

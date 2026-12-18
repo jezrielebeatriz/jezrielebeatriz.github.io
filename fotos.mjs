@@ -83,7 +83,7 @@ export function organizarFolhas(n) {
   return folhas;
 }
 
-const SIZES = { tres: ['(max-width:560px) 62vw, 340px', '(max-width:560px) 50vw, 260px', '(max-width:560px) 78vw, 440px'], duas: ['(max-width:560px) 66vw, 360px', '(max-width:560px) 58vw, 320px'], uma: ['(max-width:560px) 84vw, 460px'] };
+const SIZES = { tres: ['(max-width:560px) 62vw, 340px', '(max-width:560px) 50vw, 260px', '(max-width:560px) 78vw, 440px'], duas: ['(max-width:560px) 66vw, 360px', '(max-width:560px) 58vw, 320px'], uma: ['(max-width:560px) 100vw, 560px'] };
 const POSICOES = { tres: ['a', 'b', 'c'], duas: ['a', 'b'], uma: ['a'] };
 
 function h(tag, props = {}, ...filhos) {
@@ -176,7 +176,8 @@ export function montarFolhas(fotos, t, { provisorias = false, plano = organizarF
         loading: 'lazy', decoding: 'async', draggable: 'false', alt: '', style: f.foco ? `object-position:${f.foco}` : '',
       });
       const btn = h('button', { type: 'button', class: 'gal__btn', 'data-foto': String(idx), 'aria-label': `Ampliar foto ${idx + 1} de ${fotos.length}: ${f.alt}` }, img);
-      const fig = h('figure', { class: `gal__f gal__f--${pos} line`, style: `--i:${2 + j};--dy:${18 + j * 8}` }, btn);
+      const orient = f.w > f.h ? 'paisagem' : 'retrato';
+      const fig = h('figure', { class: `gal__f gal__f--${pos} line`, 'data-orient': orient, style: `--i:${2 + j};--dy:${18 + j * 8}` }, btn);
       // Folha de uma foto: a própria imagem vira o "ar" desfocado do fundo, para ocupar a tela em qualquer proporção.
       // Correção 21/11/2026 (glitch da dobra no Android): o desfoque é calculado UMA vez num bitmap minúsculo, em vez de
       // `filter: blur(26px)` no CSS, que a StPageFlip obrigava o celular a repintar a cada quadro da virada.
