@@ -1,19 +1,19 @@
 // V2 · inicialização e estado de navegação.
 // Estado: capa (envelope) -> abrindo (carta sai do envelope) -> leitura; leitura <-> resposta (painel RSVP) e foto (modo foco).
 // Música é independente. Efeitos de papel (paper-sound.mjs) seguem o controle de som.
-import { BookController } from './book-controller.mjs?v=202612182011';
-import { MotionController } from './motion-controller.mjs?v=202612182011';
-import { AudioController } from './audio-controller.mjs?v=202612182011';
-import { RsvpController } from './rsvp-controller.mjs?v=202612182011';
-import { PaperSound } from './paper-sound.mjs?v=202612182011';
-import { Abertura, Coreografia } from './abertura.mjs?v=202612182011';
-import { FocoFotos, montarFolhas, normalizarFotos, planoUmaPorFolha, fotosProvisorias } from './fotos.mjs?v=202612182011';
-import { montarTextos } from './textos.mjs?v=202612182011';
-import { carregarConfig } from './config.mjs?v=202612182011';
-import { lerContexto } from './share.mjs?v=202612182011';
-import { montarFolhaPresentes } from './presentes.mjs?v=202612182011';
-import { montarFolhaPix } from './pix.mjs?v=202612182011';
-import { qrPix } from './pix-qr.mjs?v=202612182011';
+import { BookController } from './book-controller.mjs?v=202612182046';
+import { MotionController } from './motion-controller.mjs?v=202612182046';
+import { AudioController } from './audio-controller.mjs?v=202612182046';
+import { RsvpController } from './rsvp-controller.mjs?v=202612182046';
+import { PaperSound } from './paper-sound.mjs?v=202612182046';
+import { Abertura, Coreografia } from './abertura.mjs?v=202612182046';
+import { FocoFotos, montarFolhas, normalizarFotos, planoUmaPorFolha, fotosProvisorias } from './fotos.mjs?v=202612182046';
+import { montarTextos } from './textos.mjs?v=202612182046';
+import { carregarConfig } from './config.mjs?v=202612182046';
+import { lerContexto } from './share.mjs?v=202612182046';
+import { montarFolhaPresentes } from './presentes.mjs?v=202612182046';
+import { montarFolhaPix } from './pix.mjs?v=202612182046';
+import { qrPix } from './pix-qr.mjs?v=202612182046';
 
 const $ = (id) => document.getElementById(id);
 const app = $('app');

@@ -1,7 +1,7 @@
 // Configuração pública da V2. NÃO colocar tokens ou lista de convidados aqui.
 // WhatsApp de destino: número do noivo informado e autorizado por Will em 17/11/2026 (ver DECISOES.md).
 // Vazio = o convidado escolhe o contato no próprio WhatsApp (comportamento anterior).
-import { fotosProvisorias } from './fotos.mjs?v=202612182011';
+import { fotosProvisorias } from './fotos.mjs?v=202612182046';
 
 const base = {
   casal: 'Jezriel e Beatriz',
@@ -18,21 +18,19 @@ const base = {
    * (recortes das duas bases de demonstração). Em demonstração, ?fotos=N simula de 0 a 20.
    */
   // Fotos do casal (18/12/2026): 7 fotos otimizadas via scripts/otimizar-fotos.py (WebP 480w/960w, sem metadados).
-  // Ordem sequencial 1..7, intercaladas aos versículos em app.mjs (fotos extras seguem antes da Celebração).
-  // Dimensões reais (w/h) preservam a proporção sem salto de layout e distinguem paisagem (3:2) de retrato (2:3).
+  // Sequência completa 1..7 substituindo as 7 imagens anteriores do convite:
+  //   - Retangulares (texto + foto em index.html): 1 (Capa), 2 (Revelação), 6 (Celebração), 7 (Confirmar presença).
+  //   - Verticais 2:3 (folhas próprias da galeria abaixo, intercaladas aos versículos): 3, 4 (recortada vertical) e 5.
   fotos: [
-    { n: 1, w: 480, h: 328, foco: '50% 42%', alt: 'Jezriel e Beatriz sentados no banco de madeira no jardim' },
-    { n: 2, w: 480, h: 320, foco: '48% 55%', alt: 'Jezriel e Beatriz sentados na grama com a Bíblia aberta ao pôr do sol' },
-    { n: 3, w: 480, h: 720, foco: '48% 52%', alt: 'Jezriel e Beatriz se olhando sob a árvore florida' },
-    { n: 4, w: 480, h: 320, foco: '48% 50%', alt: 'Jezriel e Beatriz de mãos dadas no campo ao pôr do sol' },
-    { n: 5, w: 480, h: 720, foco: '50% 48%', alt: 'Jezriel e Beatriz de mãos dadas sorrindo sob a árvore florida' },
-    { n: 6, w: 480, h: 320, foco: '50% 42%', alt: 'Jezriel e Beatriz sorrindo no balanço de madeira' },
-    { n: 7, w: 480, h: 320, foco: '50% 45%', alt: 'Jezriel e Beatriz de mãos dadas junto ao banco de madeira' },
-  ].map(({ n, w, h, foco, alt }) => ({
-    src: `assets/fotos/casal-${n}-480.webp`,
-    srcset: `assets/fotos/casal-${n}-480.webp 480w, assets/fotos/casal-${n}-960.webp 960w`,
+    { n: 3, w: 480, h: 720, encaixe: 'cheia', foco: '48% 52%', alt: 'Jezriel e Beatriz se olhando sob a árvore florida' },
+    { n: 4, w: 480, h: 720, encaixe: 'cheia', foco: '50% 50%', alt: 'Jezriel e Beatriz de mãos dadas no campo ao pôr do sol' },
+    { n: 5, w: 480, h: 720, encaixe: 'cheia', foco: '50% 48%', alt: 'Jezriel e Beatriz de mãos dadas sorrindo sob a árvore florida' },
+  ].map(({ n, w, h, encaixe, foco, alt }) => ({
+    src: `assets/fotos/casal-${n}-480.webp?v=202612182046`,
+    srcset: `assets/fotos/casal-${n}-480.webp?v=202612182046 480w, assets/fotos/casal-${n}-960.webp?v=202612182046 960w`,
     w,
     h,
+    encaixe,
     alt,
     foco,
   })),

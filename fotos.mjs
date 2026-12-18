@@ -51,6 +51,7 @@ export function normalizarFotos(lista) {
       alt: typeof f.alt === 'string' && f.alt.trim() ? f.alt.trim() : 'Foto do casal',
       legenda: typeof f.legenda === 'string' ? f.legenda.trim() : '',
       foco: typeof f.foco === 'string' && /^[\d.%\s a-z-]{1,24}$/i.test(f.foco) ? f.foco : '',
+      encaixe: f.encaixe === 'inteira' || f.encaixe === 'cheia' ? f.encaixe : '',
       w: Number(f.w) > 0 ? Number(f.w) : 4,
       h: Number(f.h) > 0 ? Number(f.h) : 5,
     });
@@ -177,7 +178,8 @@ export function montarFolhas(fotos, t, { provisorias = false, plano = organizarF
       });
       const btn = h('button', { type: 'button', class: 'gal__btn', 'data-foto': String(idx), 'aria-label': `Ampliar foto ${idx + 1} de ${fotos.length}: ${f.alt}` }, img);
       const orient = f.w > f.h ? 'paisagem' : 'retrato';
-      const fig = h('figure', { class: `gal__f gal__f--${pos} line`, 'data-orient': orient, style: `--i:${2 + j};--dy:${18 + j * 8}` }, btn);
+      const encaixe = f.encaixe || (f.w > f.h ? 'inteira' : 'cheia');
+      const fig = h('figure', { class: `gal__f gal__f--${pos} line`, 'data-orient': orient, 'data-encaixe': encaixe, style: `--i:${2 + j};--dy:${18 + j * 8}` }, btn);
       // Folha de uma foto: a própria imagem vira o "ar" desfocado do fundo, para ocupar a tela em qualquer proporção.
       // Correção 21/11/2026 (glitch da dobra no Android): o desfoque é calculado UMA vez num bitmap minúsculo, em vez de
       // `filter: blur(26px)` no CSS, que a StPageFlip obrigava o celular a repintar a cada quadro da virada.

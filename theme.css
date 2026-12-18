@@ -72,8 +72,8 @@ em{font-style:italic}
 .fold-flapshade{position:absolute;left:0;top:0;width:70px;transform-origin:0 0;background:linear-gradient(90deg,rgba(52,70,60,0),rgba(52,70,60,.16))}
 .fold-shadow{position:absolute;left:0;top:0;z-index:2;width:46px;transform-origin:0 0;pointer-events:none;opacity:0;will-change:transform,opacity;background:linear-gradient(90deg,rgba(52,70,60,.38),rgba(52,70,60,0))}
 
-/* Revelação */
-.reveal__flora{position:absolute;z-index:-1;top:0;left:0;width:100%;height:50%;object-fit:cover;object-position:28% 0;-webkit-mask-image:linear-gradient(#000 44%,transparent);mask-image:linear-gradient(#000 44%,transparent)}
+/* Revelação (Foto 2 — casal na grama com a Bíblia ao pôr do sol) */
+.reveal__flora{position:absolute;z-index:-1;top:0;left:0;width:100%;height:48%;object-fit:cover;object-position:48% 42%;-webkit-mask-image:linear-gradient(#000 60%,transparent 98%);mask-image:linear-gradient(#000 60%,transparent 98%)}
 .sheet--reveal .sheet__inner{justify-content:flex-end}
 .sheet--reveal .eyebrow{margin-bottom:calc(var(--u) * 12);color:var(--ink)}
 .names{margin:0;font-family:var(--script);font-weight:400;font-style:normal;display:flex;flex-direction:column;line-height:.94;letter-spacing:0}
@@ -108,16 +108,17 @@ em{font-style:italic}
 .cover.is-opening{opacity:0;transform:translateY(calc(var(--u) * -14)) scale(1.025);pointer-events:none}
 .cover.is-handoff{opacity:0;transition:opacity .28s linear;pointer-events:none}
 .reduce .cover{transition:opacity .16s linear;transform:none!important}
-.cover__flora{position:absolute;top:0;left:0;width:100%;height:40%;object-fit:cover;object-position:28% 0;opacity:.5;-webkit-mask-image:linear-gradient(#000 40%,transparent);mask-image:linear-gradient(#000 40%,transparent)}
-.cover__body{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;padding:calc(var(--u) * 22 + env(safe-area-inset-top,0px)) calc(var(--u) * 20) calc(var(--u) * 16 + env(safe-area-inset-bottom,0px))}
+/* Capa (Foto 1 — casal no banco do jardim: faixa superior livre para os rostos, dissolvida no papel antes dos nomes) */
+.cover__flora{position:absolute;top:0;left:0;width:100%;height:31%;object-fit:cover;object-position:50% 14%;opacity:.96;-webkit-mask-image:linear-gradient(#000 46%,transparent 96%);mask-image:linear-gradient(#000 46%,transparent 96%)}
+.cover__body{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;padding:calc(clamp(138px,25dvh,212px) + env(safe-area-inset-top,0px)) calc(var(--u) * 20) calc(var(--u) * 14 + env(safe-area-inset-bottom,0px))}
 .cover .eyebrow{color:var(--ink)}
-.cover__head{width:100%;max-width:calc(var(--u) * 300);text-shadow:0 0 calc(var(--u) * 10) rgba(250,245,232,.95),0 0 calc(var(--u) * 4) rgba(250,245,232,.9)}
-.cover__names{margin:calc(var(--u) * 8) auto 0;display:flex;flex-direction:column;align-items:center;font-family:var(--script);font-weight:400;font-style:normal;line-height:.88}
-.cover__names span{font-size:calc(var(--u) * 58);padding-right:.06em}
+.cover__head{width:100%;max-width:calc(var(--u) * 300);text-shadow:0 0 calc(var(--u) * 12) rgba(250,245,232,.98),0 0 calc(var(--u) * 5) rgba(250,245,232,.95)}
+.cover__names{margin:calc(var(--u) * 6) auto 0;display:flex;flex-direction:column;align-items:center;font-family:var(--script);font-weight:400;font-style:normal;line-height:.86}
+.cover__names span{font-size:calc(var(--u) * 52);padding-right:.06em}
 .cover__names span:first-child{align-self:flex-start;padding-left:calc(var(--u) * 10)}
 .cover__names span:last-child{align-self:flex-end;padding-right:calc(var(--u) * 10)}
-.cover__names i{font-style:normal;color:#9b7332;font-size:calc(var(--u) * 32);line-height:.85;margin:calc(var(--u) * 2) 0}
-.cover__date{margin:calc(var(--u) * 8) 0 0;padding-top:calc(var(--u) * 6);border-top:1px solid rgba(176,141,74,.55);font-family:var(--script);letter-spacing:.08em;font-size:max(18px,calc(var(--u) * 21))}
+.cover__names i{font-style:normal;color:#9b7332;font-size:calc(var(--u) * 28);line-height:.82;margin:calc(var(--u) * 1) 0}
+.cover__date{margin:calc(var(--u) * 6) 0 0;padding-top:calc(var(--u) * 5);border-top:1px solid rgba(176,141,74,.55);font-family:var(--script);letter-spacing:.08em;font-size:max(18px,calc(var(--u) * 20))}
 .cover__for{margin:calc(var(--u) * 6) 0 0;font-family:var(--script);font-style:normal;font-size:max(19px,calc(var(--u) * 23));line-height:1.2;color:var(--clay-dark);overflow-wrap:anywhere}
 .cover__for[hidden]{display:none}
 .cover__for.is-demo{font-family:var(--sans);font-style:normal;font-size:max(12px,calc(var(--u) * 12.5));letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
@@ -136,7 +137,7 @@ em{font-style:italic}
 .stage:not([data-state=cover]) .cover__hint{visibility:hidden}
 
 /* Envelope: papel marfim em SVG/CSS. Camadas (z): fundo 1, carta 2, frente 3, endereço 4, aba 5 (vira 1 ao abrir), selo 6. */
-.scene{position:relative;isolation:isolate;flex:none;width:min(calc(var(--u) * 310),92%);aspect-ratio:310 / 210;margin:auto 0}
+.scene{position:relative;isolation:isolate;flex:none;width:min(calc(var(--u) * 282),86%);aspect-ratio:310 / 210;margin:auto 0}
 .env__back,.env__front{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
 .env__back{filter:drop-shadow(0 calc(var(--u) * 8) calc(var(--u) * 10) rgba(52,70,60,.22))}
 .env__back{z-index:1}
@@ -209,8 +210,8 @@ em{font-style:italic}
 
 /* ===== Paisagem curta (celular deitado): composição própria, mesma hierarquia ===== */
 .stage[data-layout=wide] .sheet__inner{padding:calc(var(--u) * 14 + env(safe-area-inset-top,0px)) calc(var(--u) * 22) calc(var(--u) * 14 + env(safe-area-inset-bottom,0px)) calc(var(--u) * 58)}
-.stage[data-layout=wide] .reveal__flora{width:34%;height:100%;-webkit-mask-image:linear-gradient(90deg,#000 50%,transparent);mask-image:linear-gradient(90deg,#000 50%,transparent)}
-.stage[data-layout=wide] .sheet--reveal .sheet__inner{padding-left:calc(var(--u) * 230);justify-content:center}
+.stage[data-layout=wide] .reveal__flora{width:44%;height:100%;object-position:46% 48%;-webkit-mask-image:linear-gradient(90deg,#000 66%,transparent);mask-image:linear-gradient(90deg,#000 66%,transparent)}
+.stage[data-layout=wide] .sheet--reveal .sheet__inner{padding-left:44%;justify-content:center}
 .stage[data-layout=wide] .names__a,.stage[data-layout=wide] .names__b{font-size:calc(var(--u) * 58)}
 .stage[data-layout=wide] .names__amp{font-size:calc(var(--u) * 32)}
 .stage[data-layout=wide] .reveal__date{margin-top:calc(var(--u) * 10);padding-top:calc(var(--u) * 8);font-size:max(18px,calc(var(--u) * 22))}
@@ -232,8 +233,8 @@ em{font-style:italic}
 }
 
 
-/* ===== Folha final: convite para responder ===== */
-.sheet--rsvp .sheet__inner{justify-content:center}
+/* ===== Folha final: convite para responder (Foto 7 no topo + chamada e botão na metade inferior) ===== */
+.sheet--rsvp .sheet__inner{justify-content:flex-end;padding-bottom:calc(var(--u) * 66 + env(safe-area-inset-bottom,0px))}
 .rsvp-cta{padding-left:calc(var(--u) * 6)}
 .rsvp-cta__title{margin:calc(var(--u) * 8) 0 0;font-family:var(--script);font-weight:400;font-size:calc(var(--u) * 42);line-height:1.08}
 .rsvp-cta__title em{font-family:var(--script);font-style:normal;font-size:1em;line-height:1.1;color:var(--clay)}
@@ -296,9 +297,9 @@ textarea.field{min-height:200px;resize:vertical}
 }
 .app[data-layout=wide] .rsvp__card{max-width:720px;border-radius:0;height:100%}
 
-.rsvp__flora{position:absolute;z-index:-1;left:0;bottom:0;width:100%;height:34%;object-fit:cover;opacity:.9;-webkit-mask-image:linear-gradient(0deg,#000 45%,transparent);mask-image:linear-gradient(0deg,#000 45%,transparent)}
-.stage[data-layout=wide] .rsvp__flora{width:30%;height:100%;top:0;-webkit-mask-image:linear-gradient(90deg,#000 50%,transparent);mask-image:linear-gradient(90deg,#000 50%,transparent)}
-.stage[data-layout=wide] .sheet--rsvp .sheet__inner{padding-left:calc(var(--u) * 230)}
+.rsvp__flora{position:absolute;z-index:-1;left:0;top:0;width:100%;height:44%;object-fit:cover;object-position:50% 24%;opacity:.96;-webkit-mask-image:linear-gradient(#000 64%,transparent);mask-image:linear-gradient(#000 64%,transparent)}
+.stage[data-layout=wide] .rsvp__flora{width:44%;height:100%;top:0;object-position:50% 35%;-webkit-mask-image:linear-gradient(90deg,#000 66%,transparent);mask-image:linear-gradient(90deg,#000 66%,transparent)}
+.stage[data-layout=wide] .sheet--rsvp .sheet__inner{justify-content:center;padding-left:44%}
 
 /* ===== Revelação: chamada com o nome ===== */
 .reveal__lead{margin:0 0 calc(var(--u) * 10);font-family:var(--script);font-style:normal;font-size:max(19px,calc(var(--u) * 24));line-height:1.22;color:var(--ink);overflow-wrap:anywhere;text-shadow:0 0 calc(var(--u) * 12) rgba(250,245,232,.96),0 0 calc(var(--u) * 5) rgba(250,245,232,.92)}
@@ -333,16 +334,16 @@ textarea.field{min-height:200px;resize:vertical}
 .sheet--memories .mem__note{margin:auto 0 0}
 .sheet--memories .sheet__inner{height:100%}
 
-/* ===== Celebração: faixa de imagem larga no alto, texto sobre papel ===== */
-.sheet--party .sheet__inner{padding-top:calc(var(--u) * 166);padding-bottom:calc(var(--u) * 66 + env(safe-area-inset-bottom,0px))}
-.party__flora{position:absolute;z-index:-1;left:0;top:0;width:100%;height:calc(var(--u) * 210);max-height:40%;object-fit:cover;-webkit-mask-image:linear-gradient(#000 52%,transparent);mask-image:linear-gradient(#000 52%,transparent);opacity:.95}
+/* ===== Celebração (Foto 6 — casal no balanço): faixa larga no alto, texto sobre papel ===== */
+.sheet--party .sheet__inner{padding-top:calc(var(--u) * 204);padding-bottom:calc(var(--u) * 56 + env(safe-area-inset-bottom,0px))}
+.party__flora{position:absolute;z-index:-1;left:0;top:0;width:100%;height:calc(var(--u) * 216);max-height:40%;object-fit:cover;object-position:50% 22%;-webkit-mask-image:linear-gradient(#000 56%,transparent 96%);mask-image:linear-gradient(#000 56%,transparent 96%);opacity:.98}
 .party__body{display:flex;flex-direction:column;flex:1;justify-content:flex-start;padding-left:calc(var(--u) * 6)}
 .party__day{margin:calc(var(--u) * 2) 0 0;font-family:var(--script);font-style:normal;font-size:calc(var(--u) * 72);line-height:.88;color:var(--clay)}
 .party__month{margin:0;font-family:var(--script);font-weight:400;font-size:calc(var(--u) * 28)}
 .party__time{margin:calc(var(--u) * 6) 0 0;font-family:var(--script);font-size:calc(var(--u) * 32);letter-spacing:.02em;border-top:1px solid var(--gold);padding-top:calc(var(--u) * 4);align-self:flex-start;padding-right:calc(var(--u) * 20)}
 .party__fecho{margin:calc(var(--u) * 8) 0 0;font-family:var(--script);font-style:normal;font-size:max(20px,calc(var(--u) * 23));line-height:1.18;color:var(--clay-dark)}
-.stage[data-layout=wide] .sheet--party .sheet__inner{padding-top:calc(var(--u) * 36);padding-left:calc(var(--u) * 250)}
-.stage[data-layout=wide] .party__flora{width:36%;height:100%;max-height:none;-webkit-mask-image:linear-gradient(90deg,#000 55%,transparent);mask-image:linear-gradient(90deg,#000 55%,transparent)}
+.stage[data-layout=wide] .sheet--party .sheet__inner{padding-top:calc(var(--u) * 36);padding-left:44%}
+.stage[data-layout=wide] .party__flora{width:44%;height:100%;max-height:none;object-position:50% 28%;-webkit-mask-image:linear-gradient(90deg,#000 66%,transparent);mask-image:linear-gradient(90deg,#000 66%,transparent)}
 .stage[data-layout=wide] .party__body{padding-left:0;justify-content:center}
 .stage[data-layout=wide] .party__day{font-size:calc(var(--u) * 58);margin:0}
 .stage[data-layout=wide] .party__month{font-size:calc(var(--u) * 24)}
@@ -354,7 +355,7 @@ textarea.field{min-height:200px;resize:vertical}
 .rsvp-cta__title.is-longo{font-size:calc(var(--u) * 31);line-height:1.12;overflow-wrap:anywhere}
 
 /* ===== Paisagem curta: capa com envelope à direita ===== */
-.stage[data-layout=wide] .cover__body{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr;column-gap:calc(var(--u) * 16);align-items:center;justify-items:center;text-align:left}
+.stage[data-layout=wide] .cover__body{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr;column-gap:calc(var(--u) * 16);align-items:center;justify-items:center;text-align:left;padding:calc(var(--u) * 20 + env(safe-area-inset-top,0px)) calc(var(--u) * 22) calc(var(--u) * 16 + env(safe-area-inset-bottom,0px))}
 .stage[data-layout=wide] .cover__head{grid-column:1;grid-row:1;justify-self:start;align-self:end}
 .stage[data-layout=wide] .cover__action{grid-column:1;grid-row:2;align-self:start;align-items:flex-start;justify-self:start}
 .stage[data-layout=wide] .scene{grid-column:2;grid-row:1 / span 2;width:min(calc(var(--u) * 300),100%);margin:0}
@@ -364,7 +365,7 @@ textarea.field{min-height:200px;resize:vertical}
 .stage[data-layout=wide] .cover__names span:last-child{align-self:flex-start;padding-left:calc(var(--u) * 36);padding-right:0}
 .stage[data-layout=wide] .cover__names i{font-size:calc(var(--u) * 26);align-self:flex-start;margin-left:calc(var(--u) * 56)}
 .stage[data-layout=wide] .cover__buttons{flex-direction:row;flex-wrap:wrap;align-items:center;width:auto}
-.stage[data-layout=wide] .cover__flora{width:40%;height:100%;-webkit-mask-image:linear-gradient(90deg,#000 50%,transparent);mask-image:linear-gradient(90deg,#000 50%,transparent)}
+.stage[data-layout=wide] .cover__flora{width:46%;height:100%;opacity:.42;object-position:50% 25%;-webkit-mask-image:linear-gradient(90deg,#000 48%,transparent);mask-image:linear-gradient(90deg,#000 48%,transparent)}
 
 /* ===== Modo foco (foto inteira) ===== */
 .foco{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;background:rgba(24,32,27,.99);color:#fffaf1;opacity:0;transition:opacity .25s ease;touch-action:pan-y pinch-zoom}
@@ -441,18 +442,17 @@ textarea.field{min-height:200px;resize:vertical}
 .sheet--gal-uma .sheet__inner::before{content:"";position:absolute;left:50%;bottom:calc(var(--u) * 58 + env(safe-area-inset-bottom,0px));z-index:2;width:calc(var(--u) * 46);height:1px;margin-left:calc(var(--u) * -23);background:var(--gold);opacity:.7;pointer-events:none}
 .reduce .gal--uma .gal__btn img,.reduce .sheet.is-in .gal--uma .gal__btn img{transform:none;transition:none}
 @media (prefers-reduced-motion:reduce){.gal--uma .gal__btn img,.sheet.is-in .gal--uma .gal__btn img{transform:none;transition:none}}
-/* Fotos paisagem (3:2): nunca cortam rostos em telas retrato; ficam inteiras no centro, dissolvendo as bordas
-   suavemente no fundo desfocado da própria foto (18/12/2026). Em tela paisagem (wide), tanto paisagem quanto
-   retrato ficam centradas no tamanho real da imagem, dissolvendo as laterais no fundo desfocado. */
-.gal--uma .gal__f--a[data-orient=paisagem] .gal__btn,.stage[data-layout=wide] .gal--uma .gal__f--a .gal__btn{display:flex;align-items:center;justify-content:center}
-.gal--uma .gal__f--a[data-orient=paisagem] .gal__btn img{position:relative;inset:auto;width:100%;height:auto;max-height:100%;object-fit:contain;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 10%,#000 90%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 10%,#000 90%,transparent 100%);transform:scale(1.01)}
-.sheet.is-in .gal--uma .gal__f--a[data-orient=paisagem] .gal__btn img{transform:scale(1.05)}
+/* Encaixe 'inteira' (fotos 3:4 com o casal ocupando a largura, ou paisagem): nunca cortam laterais em telas muito altas;
+   ocupam 100% da largura no centro, dissolvendo as bordas superior/inferior suavemente no fundo desfocado da própria foto.
+   Em tela paisagem (wide), todas as fotos ficam centradas na altura útil com laterais suavemente dissolvidas (18/12/2026). */
+.gal--uma .gal__f--a[data-encaixe=inteira] .gal__btn,.stage[data-layout=wide] .gal--uma .gal__f--a .gal__btn{display:flex;align-items:center;justify-content:center}
+.gal--uma .gal__f--a[data-encaixe=inteira] .gal__btn img{position:relative;inset:auto;width:100%;height:auto;max-height:100%;object-fit:contain;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 7%,#000 90%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 7%,#000 90%,transparent 100%);transform:scale(1.01)}
+.sheet.is-in .gal--uma .gal__f--a[data-encaixe=inteira] .gal__btn img{transform:scale(1.05)}
 .stage[data-layout=wide] .gal--uma .gal__f--a .gal__btn img{position:relative;inset:auto;width:auto;height:100%;max-width:100%;object-fit:contain;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 8%,#000 92%,transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 8%,#000 92%,transparent 100%)}
-.reduce .gal--uma .gal__f--a[data-orient=paisagem] .gal__btn img,.reduce .sheet.is-in .gal--uma .gal__f--a[data-orient=paisagem] .gal__btn img{transform:none;transition:none}
-@media (prefers-reduced-motion:reduce){.gal--uma .gal__f--a[data-orient=paisagem] .gal__btn img,.sheet.is-in .gal--uma .gal__f--a[data-orient=paisagem] .gal__btn img{transform:none;transition:none}}
-/* Celular retrato: fotos verticais (retrato 2:3 ou 9:16) preenchem toda a altura (cover suave) sem perder rostos;
-   fotos horizontais (paisagem) preservam o enquadramento inteiro acima. */
-@media (orientation:portrait) and (max-aspect-ratio:10/16){.gal--uma .gal__f--a[data-orient=retrato] .gal__btn img{object-fit:cover;-webkit-mask-image:linear-gradient(to bottom,#000 80%,transparent 100%);mask-image:linear-gradient(to bottom,#000 80%,transparent 100%)}}
+.reduce .gal--uma .gal__f--a[data-encaixe=inteira] .gal__btn img,.reduce .sheet.is-in .gal--uma .gal__f--a[data-encaixe=inteira] .gal__btn img{transform:none;transition:none}
+@media (prefers-reduced-motion:reduce){.gal--uma .gal__f--a[data-encaixe=inteira] .gal__btn img,.sheet.is-in .gal--uma .gal__f--a[data-encaixe=inteira] .gal__btn img{transform:none;transition:none}}
+/* Celular retrato: fotos verticais com encaixe 'cheia' (2:3 com folga lateral) preenchem toda a altura (cover suave) sem perder rostos. */
+@media (orientation:portrait) and (max-aspect-ratio:10/16){.gal--uma .gal__f--a[data-encaixe=cheia] .gal__btn img{object-fit:cover;-webkit-mask-image:linear-gradient(to bottom,#000 80%,transparent 100%);mask-image:linear-gradient(to bottom,#000 80%,transparent 100%)}}
 /* A foto em tela cheia entra só com fade: o deslocamento padrão das linhas (--dy) a empurrava 19 px para fora da folha,
    a medição de "não cabe" ligava o modo simples e a dobra pelo canto sumia (corrigido 17/11/2026). */
 .js .sheet--gal-uma .gal__f.line{transform:none}
