@@ -1,19 +1,19 @@
 // V2 · inicialização e estado de navegação.
 // Estado: capa (envelope) -> abrindo (carta sai do envelope) -> leitura; leitura <-> resposta (painel RSVP) e foto (modo foco).
 // Música é independente. Efeitos de papel (paper-sound.mjs) seguem o controle de som.
-import { BookController } from './book-controller.mjs?v=202612182046';
-import { MotionController } from './motion-controller.mjs?v=202612182046';
-import { AudioController } from './audio-controller.mjs?v=202612182046';
-import { RsvpController } from './rsvp-controller.mjs?v=202612182046';
-import { PaperSound } from './paper-sound.mjs?v=202612182046';
-import { Abertura, Coreografia } from './abertura.mjs?v=202612182046';
-import { FocoFotos, montarFolhas, normalizarFotos, planoUmaPorFolha, fotosProvisorias } from './fotos.mjs?v=202612182046';
-import { montarTextos } from './textos.mjs?v=202612182046';
-import { carregarConfig } from './config.mjs?v=202612182046';
-import { lerContexto } from './share.mjs?v=202612182046';
-import { montarFolhaPresentes } from './presentes.mjs?v=202612182046';
-import { montarFolhaPix } from './pix.mjs?v=202612182046';
-import { qrPix } from './pix-qr.mjs?v=202612182046';
+import { BookController } from './book-controller.mjs?v=202612191403';
+import { MotionController } from './motion-controller.mjs?v=202612191403';
+import { AudioController } from './audio-controller.mjs?v=202612191403';
+import { RsvpController } from './rsvp-controller.mjs?v=202612191403';
+import { PaperSound } from './paper-sound.mjs?v=202612191403';
+import { Abertura, Coreografia } from './abertura.mjs?v=202612191403';
+import { FocoFotos, montarFolhas, normalizarFotos, planoUmaPorFolha, fotosProvisorias } from './fotos.mjs?v=202612191403';
+import { montarTextos } from './textos.mjs?v=202612191403';
+import { carregarConfig } from './config.mjs?v=202612191403';
+import { lerContexto } from './share.mjs?v=202612191403';
+import { montarFolhaPresentes } from './presentes.mjs?v=202612191403';
+import { montarFolhaPix } from './pix.mjs?v=202612191403';
+import { qrPix } from './pix-qr.mjs?v=202612191403';
 
 const $ = (id) => document.getElementById(id);
 const app = $('app');
@@ -325,7 +325,7 @@ const ro = new ResizeObserver(() => {
 ro.observe(stage);
 aplicarEscala();
 syncSound();
-// Se a fonte Parisienne terminar de carregar após a abertura, remede as folhas para preservar o encaixe na tela.
+// Se a fonte Aniyah terminar de carregar após a abertura, remede as folhas para preservar o encaixe na tela.
 document.fonts?.ready.then(() => { if (book.opened) book.measureSize(true); });
 
 /* ---- pré-carregamento com a página ociosa (envelope parado): imagens da 1ª/2ª folha e metadados da música ---- */

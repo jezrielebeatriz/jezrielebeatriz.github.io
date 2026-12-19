@@ -1,7 +1,7 @@
 // Configuração pública da V2. NÃO colocar tokens ou lista de convidados aqui.
 // WhatsApp de destino: número do noivo informado e autorizado por Will em 17/11/2026 (ver DECISOES.md).
 // Vazio = o convidado escolhe o contato no próprio WhatsApp (comportamento anterior).
-import { fotosProvisorias } from './fotos.mjs?v=202612182046';
+import { fotosProvisorias } from './fotos.mjs?v=202612191403';
 
 const base = {
   casal: 'Jezriel e Beatriz',
@@ -26,8 +26,8 @@ const base = {
     { n: 4, w: 480, h: 720, encaixe: 'cheia', foco: '50% 50%', alt: 'Jezriel e Beatriz de mãos dadas no campo ao pôr do sol' },
     { n: 5, w: 480, h: 720, encaixe: 'cheia', foco: '50% 48%', alt: 'Jezriel e Beatriz de mãos dadas sorrindo sob a árvore florida' },
   ].map(({ n, w, h, encaixe, foco, alt }) => ({
-    src: `assets/fotos/casal-${n}-480.webp?v=202612182046`,
-    srcset: `assets/fotos/casal-${n}-480.webp?v=202612182046 480w, assets/fotos/casal-${n}-960.webp?v=202612182046 960w`,
+    src: `assets/fotos/casal-${n}-480.webp?v=202612191403`,
+    srcset: `assets/fotos/casal-${n}-480.webp?v=202612191403 480w, assets/fotos/casal-${n}-960.webp?v=202612191403 960w`,
     w,
     h,
     encaixe,

@@ -1,5 +1,5 @@
-import { validateRow, inviteLinkV2, adminTotals, parseBackup, csvCell, parseNomesAcompanhantes, conferirNomesUnicos, isDemoBackup } from './domain.mjs?v=202612182046';
-import * as A from './admin-acesso.mjs?v=202612182046';
+import { validateRow, inviteLinkV2, adminTotals, parseBackup, csvCell, parseNomesAcompanhantes, conferirNomesUnicos, isDemoBackup } from './domain.mjs?v=202612191403';
+import * as A from './admin-acesso.mjs?v=202612191403';
 const $=s=>document.querySelector(s), esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // `?demo=1` abre o painel sobre a lista de demonstração (namespace jb-demo-v2:*), sem tocar a lista real.
 // Sem senha (Will, 17/12/2026): a lista real fica em texto no localStorage deste navegador. Cofre cifrado antigo é liberado uma vez (ver boot).
