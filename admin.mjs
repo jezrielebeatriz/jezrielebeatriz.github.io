@@ -1,5 +1,5 @@
-import { validateRow, inviteLinkV2, adminTotals, parseBackup, csvCell, parseNomesAcompanhantes, conferirNomesUnicos, isDemoBackup } from './domain.mjs?v=202612191453';
-import * as A from './admin-acesso.mjs?v=202612191453';
+import { validateRow, inviteLinkV2, adminTotals, parseBackup, csvCell, parseNomesAcompanhantes, conferirNomesUnicos, isDemoBackup } from './domain.mjs?v=202612201312';
+import * as A from './admin-acesso.mjs?v=202612201312';
 const $=s=>document.querySelector(s), esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // `?demo=1` abre o painel sobre a lista de demonstração (namespace jb-demo-v2:*), sem tocar a lista real.
 // Sem senha (Will, 17/12/2026): a lista real fica em texto no localStorage deste navegador. Cofre cifrado antigo é liberado uma vez (ver boot).
@@ -24,8 +24,8 @@ function updateBackupUi(){const icone=$('#backup-icone');icone.hidden=DEMO;if(DE
 // V1 retirada da publicação (26/11/2026). No pacote publicado a V2 fica na raiz: preparar-publicacao.mjs troca 'v2/index.html' por './'.
 const baseV2=new URL('./',location.href).href;
 function linkV2(row){const href=inviteLinkV2(baseV2,row);if(!DEMO)return href;const u=new URL(href);u.searchParams.set('demo','1');return u.href;}
-// Rascunho da mensagem de envio (texto a revisar com o casal). Abre o WhatsApp sem destinatário: quem envia é a pessoa.
-function mensagemEnvio(row){const primeiro=/^fam[ií]lia\s/i.test(row.name)?row.name:row.name.split(' ')[0];return `Olá, ${primeiro}! Com muita alegria, Jezriel e Beatriz convidam ${row.capacity>1?"vocês":"você"} para o casamento. ${row.capacity>1?"O convite de vocês":"Seu convite"} está aqui:\n${linkV2(row)}`;}
+// Mensagem de envio pelo WhatsApp (20/12/2026). Abre sem destinatário: quem envia é a pessoa.
+const mensagemEnvio=row=>A.mensagemEnvio(row,linkV2(row));
 
 /* ---------- armazenamento persistente (01/12/2026) ---------- */
 // Pede ao navegador para não apagar a lista sozinho (falta de espaço, dias sem uso no Safari). Chrome decide sem perguntar; pode negar.

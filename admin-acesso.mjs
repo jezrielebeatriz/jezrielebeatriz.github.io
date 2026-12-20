@@ -1,5 +1,5 @@
 // Cofre cifrado da versão com senha (WebCrypto). Desde 17/12/2026 o painel não pede senha: estas funções existem só para liberar uma lista que já estava cifrada.
-import { parseBackup } from './domain.mjs?v=202612191453';
+import { parseBackup } from './domain.mjs?v=202612201312';
 
 export const ITERACOES = 250_000;
 export const SESSAO_MS = 30 * 24 * 3600_000;
@@ -115,4 +115,17 @@ export function arquivoParaCompartilhar(conteudo, nomeJson, nav = globalThis.nav
 /** Conteúdo do backup JSON (legível, não cifrado, compatível com parseBackup). */
 export function montarBackup(linhas, { demo = false, quando = new Date().toISOString() } = {}) {
   return JSON.stringify({ version: 1, ...(demo ? { demo: true } : {}), exportedAt: quando, rows: linhas }, null, 2);
+}
+
+/** Mensagem pronta de envio pelo WhatsApp (20/12/2026 — padrão simples e intuitivo, sem jargão técnico). */
+export function mensagemEnvio(row, link) {
+  const nome = String(row?.name ?? '').trim();
+  const primeiro = /^fam[ií]lia\s/i.test(nome) ? nome : nome.split(/\s+/)[0];
+  const plural = Number(row?.capacity) > 1;
+  return [
+    `Olá, ${primeiro}!`,
+    `Jezriel e Beatriz têm um convite para ${plural ? 'vocês' : 'você'}.`,
+    `É só clicar logo abaixo 👇🏻 e seguir as páginas até o fim. Precisamos da ${plural ? '*CONFIRMAÇÃO* de vocês' : 'sua *CONFIRMAÇÃO*'}:`,
+    link,
+  ].join('\n');
 }
